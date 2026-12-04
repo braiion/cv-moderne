@@ -8,13 +8,14 @@ const INK = [11, 27, 58] as const;
 const MUTED = [55, 68, 96] as const;
 const LINE = [214, 223, 236] as const;
 const BODY_SIZE = 9.2;
-const BODY_LEADING = 4.15;
+const BODY_LEADING = 4.0;
 
 /** Print-only trims keep one readable page; the website keeps the full lists. */
 // The descriptions of the two older roles already carry their scope, so print keeps at most one bullet.
-const PDF_MISSION_LIMIT: Record<string, number> = { "normandie-structures": 0, "renault-cleon": 1 };
-const PDF_MISSION_SKIP: Record<string, number[]> = { "product-builder": [0, 4] };
-const PDF_EDUCATION_WITHOUT_DESCRIPTION = ["bts-sio"];
+// Retour de la conseillère CSP (26/11/2026) : chaque poste garde ses réalisations clés, lisibles par les logiciels de tri.
+const PDF_MISSION_LIMIT: Record<string, number> = { "normandie-structures": 3, "renault-cleon": 1 };
+const PDF_MISSION_SKIP: Record<string, number[]> = { "product-builder": [0, 2, 4] };
+const PDF_EDUCATION_WITHOUT_DESCRIPTION = ["bts-sio", "cesi"];
 const PDF_SKILLS_PER_CATEGORY = 5;
 
 export function buildCvPdf(locale: Locale, generatedAt = new Date()) {
@@ -41,26 +42,8 @@ export function buildCvPdf(locale: Locale, generatedAt = new Date()) {
   y = sectionTitle(doc, locale === "fr" ? "PROFIL" : "PROFILE", X, y, W);
   y = paragraph(doc, personal.summary, X, y, W, BODY_SIZE, BODY_LEADING) + 2.6;
 
-  y = sectionTitle(doc, locale === "fr" ? "PROJETS SÉLECTIONNÉS" : "SELECTED PROJECTS", X, y, W);
-  const projects = [
-    { name: content.project.name, status: content.project.status, description: content.project.description },
-    ...content.otherProjects.map((item) => ({ name: item.name, status: `${item.kind} · ${item.status}`, description: item.description })),
-  ];
-  for (const item of projects) {
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9.8);
-    doc.setTextColor(...INK);
-    checkedText(doc, pdfText(item.name), X, y);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.6);
-    doc.setTextColor(...COBALT);
-    checkedText(doc, pdfText(item.status), RIGHT, y, { align: "right" });
-    y += 4.2;
-    y = paragraph(doc, item.description, X, y, W, BODY_SIZE, BODY_LEADING) + 1.2;
-  }
-  y += 1.4;
-
-  y = sectionTitle(doc, locale === "fr" ? "EXPÉRIENCE" : "EXPERIENCE", X, y, W);
+  // Ordre attendu par les logiciels de tri et les recruteurs : expériences, compétences, formation, puis projets.
+  y = sectionTitle(doc, locale === "fr" ? "EXPÉRIENCES PROFESSIONNELLES" : "WORK EXPERIENCE", X, y, W);
   for (const experience of content.experiences) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10.5);
@@ -79,9 +62,6 @@ export function buildCvPdf(locale: Locale, generatedAt = new Date()) {
     y += 4.4;
 
     y = paragraph(doc, experience.description, X, y, W, BODY_SIZE, BODY_LEADING) + 0.4;
-    if ("note" in experience && experience.note) {
-      y = paragraph(doc, experience.note, X, y, W, 8.4, 3.8, "italic") + 0.4;
-    }
     const skip = PDF_MISSION_SKIP[experience.id] ?? [];
     const missions = experience.missions.filter((_, index) => !skip.includes(index));
     for (const mission of missions.slice(0, PDF_MISSION_LIMIT[experience.id] ?? missions.length)) {
@@ -89,6 +69,19 @@ export function buildCvPdf(locale: Locale, generatedAt = new Date()) {
     }
     y += 1.8;
   }
+
+  y = sectionTitle(doc, locale === "fr" ? "COMPÉTENCES" : "SKILLS", X, y, W);
+  for (const category of content.skills) {
+    // Label and values share one text run so extraction keeps them together.
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(BODY_SIZE);
+    doc.setTextColor(...INK);
+    const label = pdfText(`${category.name} : `);
+    checkedText(doc, label, X, y);
+    const labelWidth = doc.getTextWidth(label);
+    y = paragraph(doc, category.skills.slice(0, PDF_SKILLS_PER_CATEGORY).join(" · "), X + labelWidth, y, W - labelWidth, BODY_SIZE, BODY_LEADING) + 0.6;
+  }
+  y += 2;
 
   y = sectionTitle(doc, content.skillsSection.education.toUpperCase(), X, y, W);
   for (const item of content.education) {
@@ -111,16 +104,23 @@ export function buildCvPdf(locale: Locale, generatedAt = new Date()) {
   const separator = locale === "fr" ? " : " : ": ";
   y = paragraph(doc, content.languages.map((language) => `${language.name}${separator}${language.level}`).join("  ·  "), X, y, W, BODY_SIZE, BODY_LEADING) + 2.6;
 
-  y = sectionTitle(doc, locale === "fr" ? "COMPÉTENCES" : "SKILLS", X, y, W);
-  for (const category of content.skills) {
-    // Label and values share one text run so extraction keeps them together.
+  y = sectionTitle(doc, locale === "fr" ? "PROJETS" : "PROJECTS", X, y, W);
+  const projects = [
+    { name: content.project.name, status: content.project.status, description: content.project.description },
+    ...content.otherProjects.map((item) => ({ name: item.name, status: `${item.kind} · ${item.status}`, description: item.description })),
+  ];
+  for (const item of projects) {
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(BODY_SIZE);
+    doc.setFontSize(9.8);
     doc.setTextColor(...INK);
-    const label = pdfText(`${category.name} : `);
-    checkedText(doc, label, X, y);
-    const labelWidth = doc.getTextWidth(label);
-    y = paragraph(doc, category.skills.slice(0, PDF_SKILLS_PER_CATEGORY).join(" · "), X + labelWidth, y, W - labelWidth, BODY_SIZE, BODY_LEADING) + 0.6;
+    checkedText(doc, pdfText(item.name), X, y);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.6);
+    doc.setTextColor(...COBALT);
+    checkedText(doc, pdfText(item.status), RIGHT, y, { align: "right" });
+    y += 4.2;
+    // Le PDF garde la première phrase ; le site garde la description complète.
+    y = paragraph(doc, premierePhrase(item.description), X, y, W, BODY_SIZE, BODY_LEADING) + 1.2;
   }
 
   doc.setDrawColor(...LINE);
@@ -217,10 +217,21 @@ function paragraph(doc: JsPdf, text: string, x: number, y: number, width: number
   return y + lines.length * leading;
 }
 
+/** Puce en texte (« • ») et non dessinée : le texte extrait garde chaque réalisation sur sa ligne. */
 function bullet(doc: JsPdf, text: string, x: number, y: number, width: number) {
-  doc.setFillColor(...COBALT);
-  doc.circle(x + 1, y - 1.2, 0.6, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(BODY_SIZE);
+  doc.setTextColor(...COBALT);
+  checkedText(doc, "•", x + 0.4, y);
   return paragraph(doc, text, x + 4, y, width - 4, BODY_SIZE, BODY_LEADING) + 0.6;
+}
+
+/** Première phrase d'une description, coupée avant son détail (« : … »), pour une page de CV moins dense. */
+function premierePhrase(text: string) {
+  const m = text.match(/^.+?[.!?](?=\s|$)/);
+  const phrase = m ? m[0] : text;
+  const avantDetail = phrase.split(/\s:\s/)[0];
+  return avantDetail === phrase ? phrase : `${avantDetail.trim()}.`;
 }
 
 function pdfText(value: string) {

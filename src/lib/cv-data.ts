@@ -63,7 +63,7 @@ export const cvContent = {
       ...shared,
       title: "Développeur Full-Stack JS/TS · IA générative",
       subtitle: "Product Engineer · Agents IA · LLM · RAG · React · Next.js · Supabase",
-      summary: "Développeur full-stack JS/TS orienté IA générative, avec une expérience en produit et pilotage SI depuis 2016. Je construis des applications web jusqu’en production avec React, Next.js, TypeScript, Supabase/PostgreSQL et des agents IA : spécification, petits incréments, relecture, tests et livraison. 3 projets automobiles depuis 2024.",
+      summary: "9 ans d’expérience en informatique depuis 2016 (chef de projet chez Renault, puis 7 ans responsable informatique). Développeur full-stack JS/TS orienté IA générative, avec une expérience en produit et pilotage SI. Je construis des applications web jusqu’en production avec React, Next.js, TypeScript, Supabase/PostgreSQL et des agents IA : spécification, petits incréments, relecture, tests et livraison. 3 projets automobiles depuis 2024.",
     },
     hero: {
       availability: "Disponible dès à présent — remote ou Normandie",
@@ -281,7 +281,7 @@ export const cvContent = {
       ...shared,
       title: "Full-Stack JS/TS Developer · Generative AI",
       subtitle: "AI Developer · Product Engineer · AI agents · LLM · RAG · React · Next.js · Supabase",
-      summary: "Full-stack JS/TS developer focused on generative AI, with a product and IT systems background since 2016. I build web applications through to production with React, Next.js, TypeScript, Supabase/PostgreSQL and AI coding agents: specifications, small increments, code review, testing and delivery. 3 automotive projects since 2024.",
+      summary: "9 years in IT since 2016 (project lead at Renault, then 7 years as IT manager). Full-stack JS/TS developer focused on generative AI, with a product and IT systems background. I build web applications through to production with React, Next.js, TypeScript, Supabase/PostgreSQL and AI coding agents: specifications, small increments, code review, testing and delivery. 3 automotive projects since 2024.",
     },
     hero: {
       availability: "Available now — remote or Normandy, France",
