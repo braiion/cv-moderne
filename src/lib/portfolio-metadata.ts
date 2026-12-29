@@ -3,11 +3,11 @@ import { shared, type Locale } from "./cv-data";
 
 export function portfolioMetadata(locale: Locale): Metadata {
   const title = locale === "fr"
-    ? "Bryan Dupressoir — Développeur Full-Stack JS/TS · IA générative"
-    : "Bryan Dupressoir — Full-Stack JS/TS Developer · Generative AI";
+    ? "Bryan Dupressoir — Chef de projet IT et développeur full-stack"
+    : "Bryan Dupressoir — IT Project Manager and Full-Stack Developer";
   const description = locale === "fr"
-    ? "Développeur Full-Stack JS/TS orienté IA générative et Product Engineer, 7 ans de pilotage SI. Je conçois et livre des applications web avec des agents IA. Découvrez BonneOccaz, RevGuessr, Paddock Studio, mon parcours et mon CV."
-    : "Full-Stack JS/TS Developer focused on generative AI and Product Engineer with 7 years running IT systems. I design and ship web applications with AI agents. Explore BonneOccaz, RevGuessr, Paddock Studio, my experience and my résumé.";
+    ? "Chef de projet IT et développeur full-stack : 7 ans de pilotage SI, puis des produits web menés de l’idée à la production. BonneOccaz, RevGuessr, parcours et CV."
+    : "IT project manager and full-stack developer: 7 years running IT systems, then web products taken from idea to production. BonneOccaz, RevGuessr, experience and résumé.";
   const path = locale === "fr" ? "/" : "/en";
   return {
     metadataBase: new URL(shared.portfolio),

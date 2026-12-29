@@ -11,7 +11,7 @@ for (const [path, locale, phrase] of [["/", "fr", "Autres projets"], ["/en", "en
   assert.equal(new URL(canonical).href, new URL(path, "https://bryandupressoir.vercel.app").href);
   assert.match(html, /hrefLang="en"[^>]*href="https:\/\/bryandupressoir.vercel.app\/en"/i);
   assert.ok(html.includes(phrase));
-  for (const project of ["RevGuessr", "Paddock Studio"]) assert.ok(html.includes(project), `Missing project: ${project}`);
+  for (const project of ["RevGuessr", "Paddock Studio", "normandie-structures-site"]) assert.ok(html.includes(project), `Missing project: ${project}`);
   assert.ok(html.includes(`/api/cv?lang=${locale}`));
   assert.ok(html.includes("97"));
   assert.ok(html.includes("32"));

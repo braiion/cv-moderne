@@ -34,15 +34,13 @@ export interface SideProject {
   description: string;
   features: string[];
   tags: string[];
-  showcase: { bar: string; caption: string; desktopAlt: string; mobileAlt: string };
+  showcase: { caption: string; desktopAlt: string; mobileAlt: string };
 }
 
 export interface PersonalInfo {
   firstName: string;
   lastName: string;
   title: string;
-  subtitle: string;
-  summary: string;
 }
 
 export const shared = {
@@ -51,42 +49,77 @@ export const shared = {
   // E-mail, phone and address live encoded in ./contact so bots cannot harvest them.
   portfolio: "https://bryandupressoir.vercel.app",
   github: "https://github.com/braiion",
+  linkedIn: "https://www.linkedin.com/in/bryan-dupressoir",
   bonneOccaz: "https://bonneoccaz.fr",
   revGuessr: "https://www.revguessr.com",
+  normandieStructures: "https://www.normandie-structures.fr",
 };
 
 export const cvContent = {
   fr: {
-    localeLabel: "EN",
-    nav: { home: "Profil", projects: "Projets", experience: "Parcours", skills: "Compétences", contact: "Me contacter" },
+    nav: { projects: "Projets", experience: "Parcours", skills: "Compétences", contact: "Me contacter" },
+    showroom: {
+      otherLanguage: "English",
+      sceneLabel: "Bryan en personnage 3D à côté d’une voiture, dans un showroom. Flèches gauche et droite pour faire tourner la voiture.",
+      welcomeAlt: "Bryan Dupressoir en personnage 3D, adossé à l’aile d’une voiture jaune",
+      portraitAlt: "Portrait de Bryan Dupressoir",
+      turnHint: "Faites glisser la voiture pour la tourner.",
+      pitch: "9 ans d’expérience en informatique : chef de projet en alternance chez Renault, 7 ans responsable informatique, et depuis 2024 des produits web que je conçois et livre moi-même, avec React, Next.js et l’IA.",
+      loading: { progress: "Préparation de la 3D, {} %", ready: "C’est prêt, faites défiler" },
+      details: "Voir le détail",
+      showEmail: "Afficher l’e-mail",
+      bonneOccazAlt: { desktop: "Page d’accueil de BonneOccaz sur ordinateur", mobile: "Page d’accueil de BonneOccaz sur mobile" },
+      /** Short versions for the full-screen stages; the complete lists live in project and otherProjects. */
+      stages: {
+        bonneoccaz: {
+          description: "Plateforme automobile de recherche, publication et comparaison d’annonces. Menée de l’idée à la production : besoins, parcours, backlog, développement et livraison.",
+          features: [
+            "Conseiller IA : définir le besoin et trouver un véhicule",
+            "Assistant à sources contrôlées : RAG/CAG, citations validées, réponses de repli",
+            "Annonces, favoris, messagerie et modération",
+            "Indicateur de prix, estimation des coûts et malus",
+            "Espaces particuliers et professionnels",
+          ],
+        },
+        revguessr: {
+          description: "Jeu web où l’on reconnaît une voiture à son bruit moteur, avec environ 850 sons. Mené de l’idée à la production, en français, anglais et espagnol.",
+          features: [
+            "Défis solo : contre-la-montre, mort subite, défi du jour, voiture du jour",
+            "Multijoueur en temps réel, jusqu’à 12 joueurs en Élimination",
+            "XP, niveaux, badges, records et classement hebdomadaire",
+            "Dépôt de sons par les joueurs, modération et administration",
+            "Premium par abonnement avec Stripe, parrainage, guides d’écoute",
+          ],
+        },
+        "paddock-studio": {
+          description: "Application en jeu pour Assetto Corsa (Custom Shaders Patch), écrite en Lua et Python.",
+          features: [
+            "Ambiances heure, date et météo appliquées en un clic",
+            "Ingénieur de piste : gomme, pressions, antipatinage et ABS selon la météo",
+            "Mesure des performances image par image",
+            "Interface et guides en français, anglais et espagnol",
+          ],
+        },
+        "normandie-structures-site": {
+          description: "Site web d’une entreprise d’architecture textile et de charpente métallique, développé avec Next.js, TypeScript et Three.js.",
+          features: [
+            "Accueil en 3D : la couverture d’un terrain de tennis s’assemble au défilement",
+            "Une page par solution : préaux d’école, équipements sportifs, façades textiles",
+            "Une quarantaine de projets à filtrer par type de structure",
+            "Français, anglais et espagnol, thèmes clair et sombre",
+          ],
+        },
+      },
+      credit: { before: "Voiture 3D : ", model: "« [FREE] BMW M3 E30 »", author: " de Martin Trafas (TinoD2), ", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0/deed.fr", changes: ", modifiée : sigles retirés, textures allégées, peinture animée." },
+    },
     personal: {
       ...shared,
-      title: "Développeur Full-Stack JS/TS · IA générative",
-      subtitle: "Product Engineer · Agents IA · LLM · RAG · React · Next.js · Supabase",
-      summary: "9 ans d’expérience en informatique depuis 2016 (chef de projet chez Renault, puis 7 ans responsable informatique). Développeur full-stack JS/TS orienté IA générative, avec une expérience en produit et pilotage SI. Je construis des applications web jusqu’en production avec React, Next.js, TypeScript, Supabase/PostgreSQL et des agents IA : spécification, petits incréments, relecture, tests et livraison. 3 projets automobiles depuis 2024.",
+      title: "Chef de projet IT et développeur full-stack",
     },
     hero: {
-      availability: "Disponible dès à présent — remote ou Normandie",
-      eyebrow: "Développeur Full-Stack JS/TS · IA générative",
-      kicker: "Je conçois et livre des applications web, du besoin à la production.",
-      headline: ["Je conçois et livre des applications web,", "du besoin à la production"],
-      intro: "Un parcours transversal en systèmes d’information, gestion de projet et développement. Je cadre le besoin, je construis avec React, Next.js et Supabase, et je m’appuie sur l’IA générative avec une méthode exigeante : spécifications, petits incréments, revue de code et tests.",
-      codeFile: "profil.ts",
-      primaryCta: "Découvrir BonneOccaz",
+      availability: "Disponible dès à présent — télétravail ou Normandie",
+      kicker: "Je cadre le besoin, je pilote la livraison et je construis l’application.",
       secondaryCta: "Télécharger le CV",
-      stats: [
-        { value: "Depuis 2016", label: "parcours IT" },
-        { value: "3 projets", label: "automobiles conçus" },
-        { value: "MVP → prod", label: "cadrage, démonstration et itérations" },
-      ],
-      loop: [
-        { label: "Comprendre", note: "besoin métier" },
-        { label: "Concevoir", note: "MVP & instructions de projet" },
-        { label: "Construire", note: "full-stack & agents de code" },
-        { label: "Livrer", note: "tests, revue & production" },
-        { label: "Apprendre", note: "itérations produit" },
-      ],
-      release: "Produit présenté · BonneOccaz, en bêta",
     },
     projectsSection: {
       eyebrow: "Produit phare",
@@ -95,20 +128,18 @@ export const cvContent = {
       visit: "Voir le produit en ligne",
       showcase: "Captures réelles de bonneoccaz.fr, en version ordinateur et mobile.",
       role: "Conçu et développé en autonomie avec l’IA",
-      architecture: "Assistant d’aide · RAG/CAG",
       otherTitle: "Autres projets",
-      otherDescription: "Deux autres produits automobiles, construits avec la même méthode.",
+      otherDescription: "Deux autres produits automobiles, construits avec la même méthode, et le site d’une entreprise.",
       otherVisit: "Voir le site",
       technicalDetails: "Sources, fonctionnement et évaluation",
       corpus: "97 entrées de FAQ publique et 11 sections du guide professionnel pour l’assistant Pro authentifié. Recherche plein texte et similarité textuelle dans PostgreSQL/Supabase, avec un secours local. Jusqu’à quatre sources sont transmises au modèle de langage (LLM).",
       safeguards: "Seuil minimal de pertinence, validation des identifiants cités et réponses de repli ou orientation vers le support. Les tests couvrent les citations inventées, les tentatives d’injection et la séparation public/Pro. Le mode CAG est configurable et conserve les restrictions de citation du RAG.",
       evaluation: "Pilote de 32 questions pour la recherche locale : contrôle de la présence du document attendu parmi les trois premiers résultats, avec un seuil de 90 %. Cette évaluation ne mesure pas encore systématiquement l’exactitude et la fidélité des réponses générées.",
-      examplesTitle: "Deux exemples de réalisation",
       examples: [
         { title: "Comparer avant de choisir", body: "Un conseiller IA aide à préciser le besoin et à trouver un véhicule sur la plateforme. Recherche et comparaison d’annonces, indicateur de prix et estimations des coûts complètent ce parcours." },
         { title: "Répondre avec des sources contrôlées", body: "Pour l’aide sur la plateforme, recherche documentaire dans Supabase/PostgreSQL, validation des citations et séparation des contenus publics et Pro. Des réponses de repli prennent le relais lorsque les sources sont insuffisantes." },
       ],
-      aiScope: "Aide à l’utilisation de BonneOccaz, à partir d’un corpus interne versionné dans Git. Aucun accès au Web ni aux données personnelles des comptes. Le schéma ci-dessus est illustratif.",
+      aiScope: "Aide à l’utilisation de BonneOccaz, à partir d’un corpus interne versionné dans Git. Aucun accès au Web ni aux données personnelles des comptes.",
     },
     project: {
       name: "BonneOccaz.fr",
@@ -143,7 +174,6 @@ export const cvContent = {
           "Qualité : tests automatisés et contrats de base de données avant chaque livraison",
         ],
         showcase: {
-          bar: "revguessr.com",
           caption: "Captures réelles de revguessr.com, en version ordinateur et mobile.",
           desktopAlt: "Page d’accueil de RevGuessr sur ordinateur, avec le défi express",
           mobileAlt: "Page d’accueil de RevGuessr sur mobile",
@@ -163,12 +193,34 @@ export const cvContent = {
           "Interface et guides en français, anglais et espagnol, paquet de distribution automatisé",
         ],
         showcase: {
-          bar: "Assetto Corsa · Paddock Studio",
           caption: "Montage de captures réelles en jeu : panneaux Conduite et Monde, puis notifications de l’application en roulant.",
           desktopAlt: "Panneaux Paddock Studio de conduite et de scènes ouverts en jeu à côté d’une BMW M3 dans la brume",
           mobileAlt: "Notifications Paddock Studio en roulant : scène appliquée, état de la piste et configuration adaptée",
         },
         tags: ["Lua", "Custom Shaders Patch", "Python", "Assetto Corsa", "Agents IA"],
+      },
+      {
+        id: "normandie-structures-site",
+        name: "Normandie Structures",
+        url: shared.normandieStructures,
+        status: "En ligne",
+        kind: "Site d’entreprise",
+        description: "Site web de Normandie Structures, entreprise d’architecture textile et de charpente métallique. L’accueil en 3D montre l’assemblage d’une couverture de terrain de tennis, puis le site présente les solutions, les projets et le savoir-faire de l’entreprise, en trois langues.",
+        features: [
+          "Accueil en 3D : étude, calculs, fabrication et montage d’une couverture de terrain de tennis au fil du défilement",
+          "Une page par solution, de l’architecture textile aux structures métalliques sur mesure",
+          "Une quarantaine de projets à filtrer par type de structure, chacun avec sa page",
+          "Pages dédiées au tennis, au padel et aux piscines, avec questions fréquentes",
+          "Formulaire de demande d’étude et préférences de cookies",
+          "Site en français, anglais et espagnol, thèmes clair et sombre, version mobile",
+          "Pages statiques, plan du site et versions de langue déclarées pour les moteurs de recherche",
+        ],
+        showcase: {
+          caption: "Captures réelles de normandie-structures.fr : l’accueil sur ordinateur, la structure assemblée sur mobile.",
+          desktopAlt: "Page d’accueil du site Normandie Structures sur ordinateur, avec un terrain de tennis en 3D dans un village",
+          mobileAlt: "Site Normandie Structures sur mobile, avec la couverture du terrain de tennis assemblée",
+        },
+        tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Three.js"],
       },
     ] satisfies SideProject[],
     methodSection: {
@@ -182,17 +234,6 @@ export const cvContent = {
         { title: "Livrer", body: "Tests, vérification de chaque livraison, CI/CD." },
       ],
     },
-    costCard: {
-      title: "Comparer le budget",
-      vehicle: "PORSCHE 911",
-      price: "Prix de l’annonce",
-      priceValue: "80 000 €",
-      fees: "Frais d’immatriculation estimés",
-      feesValue: "+ 6 768 €",
-      total: "Coût total estimé",
-      totalValue: "86 768 €",
-      note: "Exemple de démonstration repris de BonneOccaz, non à vendre.",
-    },
     experienceSection: {
       eyebrow: "Expérience",
       title: "Un parcours entre produit, métier et technique",
@@ -201,7 +242,7 @@ export const cvContent = {
     experiences: [
       {
         id: "product-builder",
-        title: "Full Stack Builder / Développeur JS/TS",
+        title: "Développeur Full-Stack JS/TS",
         company: "Indépendant · BonneOccaz.fr, RevGuessr.com et Paddock Studio",
         period: "2024 — Aujourd’hui",
         note: "Projets commencés en parallèle de mon poste chez Normandie Structures en 2024–2025.",
@@ -227,7 +268,7 @@ export const cvContent = {
           "Piloté seul le SI pendant 7 ans : parc, logiciels, réseau et solutions métier",
           "Recueilli les besoins des équipes, puis sélectionné et déployé les solutions adaptées",
           "Assuré le support, la gestion des incidents et la formation des utilisateurs",
-          "Coordonné les prestataires et piloté les projets techniques jusqu’à la mise en service",
+          "Piloté les projets et les prestataires jusqu’à la mise en service : planning, budget, recette et reporting à la direction",
         ],
         tags: ["Pilotage SI", "Gestion de projet", "Audit", "Support", "Formation"],
       },
@@ -261,50 +302,83 @@ export const cvContent = {
       languages: "Langues",
     },
     skills: [
+      { name: "Pilotage & collaboration", skills: ["Gestion de projet", "Pilotage SI", "Recueil des besoins", "Analyse fonctionnelle", "Coordination de prestataires", "Agile / Scrum", "Formation", "Support utilisateurs"] },
       { name: "Frontend", skills: ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind CSS", "HTML5 / CSS3", "Responsive Design", "UX", "Product discovery", "Cadrage MVP", "Prototypage rapide"] },
       { name: "Back-end & data", skills: ["Node.js", "Supabase", "PostgreSQL", "API REST", "SQL", "Auth", "Storage", "RLS", "Realtime", "Stripe", "Modélisation des données"] },
       { name: "IA & qualité", skills: ["IA générative", "LLM", "RAG / CAG", "Agents de code IA", "Tests & revue de code", "Instructions de projet", "Évaluation de la recherche", "Jest", "Git / GitHub", "CI/CD", "Vercel", "Lua"] },
-      { name: "Systèmes & collaboration", skills: ["Pilotage SI", "Gestion de projet", "Analyse fonctionnelle", "Recueil des besoins", "Support utilisateurs", "Formation", "Coordination de prestataires", "Agile / Scrum"] },
     ] satisfies SkillCategory[],
     footer: {
       eyebrow: "Disponible pour échanger",
       title: "Construisons un produit utile",
-      text: "Je recherche un poste de développeur Full-Stack JS/TS orienté IA générative ou de Product Engineer, avec une place centrale pour le développement assisté par l’IA. Je suis aussi ouvert aux postes de chef de projet IT et de responsable applicatif, en télétravail ou en Normandie.",
+      text: "Je cherche un poste de chef de projet IT ou de développeur full-stack, en télétravail ou en Normandie. Je suis le plus utile là où il faut les deux : comprendre le besoin, piloter la livraison et construire moi-même, avec l’IA comme outil de travail. Je suis aussi ouvert aux postes de responsable applicatif et de Product Engineer.",
       email: "M’écrire",
       github: "Voir GitHub",
     },
   },
   en: {
-    localeLabel: "FR",
-    nav: { home: "Profile", projects: "Work", experience: "Experience", skills: "Skills", contact: "Contact me" },
+    nav: { projects: "Work", experience: "Experience", skills: "Skills", contact: "Contact me" },
+    showroom: {
+      otherLanguage: "Français",
+      sceneLabel: "Bryan as a 3D character next to a car, in a showroom. Use the left and right arrow keys to turn the car.",
+      welcomeAlt: "Bryan Dupressoir as a 3D character, leaning on the front wing of a yellow car",
+      portraitAlt: "Portrait of Bryan Dupressoir",
+      turnHint: "Drag the car to turn it.",
+      pitch: "9 years in IT: apprentice project manager at Renault, 7 years as IT manager, and since 2024 web products I design and ship myself, with React, Next.js and AI.",
+      loading: { progress: "Preparing the 3D scene, {}%", ready: "Ready, scroll down" },
+      details: "See the details",
+      showEmail: "Show e-mail",
+      bonneOccazAlt: { desktop: "BonneOccaz home page on desktop", mobile: "BonneOccaz home page on mobile" },
+      /** Short versions for the full-screen stages; the complete lists live in project and otherProjects. */
+      stages: {
+        bonneoccaz: {
+          description: "An automotive marketplace for searching, publishing and comparing listings. Taken from idea to production: requirements, user journeys, backlog, development and delivery.",
+          features: [
+            "AI advisor: identify needs and find a vehicle",
+            "Assistant with controlled sources: RAG/CAG, validated citations, fallback answers",
+            "Listings, favourites, messaging and moderation",
+            "Price indicator, ownership cost and tax estimation",
+            "Consumer and professional account experiences",
+          ],
+        },
+        revguessr: {
+          description: "A web game where you recognise a car by its engine sound, with around 850 sounds. Taken from idea to production, in French, English and Spanish.",
+          features: [
+            "Solo challenges: time attack, sudden death, daily challenge, car of the day",
+            "Real-time multiplayer, up to 12 players in Elimination",
+            "XP, levels, badges, records and weekly leaderboard",
+            "Player-submitted sounds, moderation and administration",
+            "Premium subscription with Stripe, referrals, listening guides",
+          ],
+        },
+        "paddock-studio": {
+          description: "An in-game app for Assetto Corsa (Custom Shaders Patch), written in Lua and Python.",
+          features: [
+            "One-click time, date and weather atmospheres",
+            "Race engineer: compound, pressures, traction control and ABS based on weather",
+            "Frame-by-frame performance measurement",
+            "Interface and guides in French, English and Spanish",
+          ],
+        },
+        "normandie-structures-site": {
+          description: "Website for a tensile architecture and steel structure company, built with Next.js, TypeScript and Three.js.",
+          features: [
+            "3D home page: a tennis court cover comes together as the page scrolls",
+            "One page per solution: school canopies, sports facilities, fabric façades",
+            "Around 40 projects to filter by type of structure",
+            "French, English and Spanish, light and dark themes",
+          ],
+        },
+      },
+      credit: { before: "3D car: ", model: "“[FREE] BMW M3 E30”", author: " by Martin Trafas (TinoD2), ", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0/deed.en", changes: ", modified: badges removed, lighter textures, animated paint." },
+    },
     personal: {
       ...shared,
-      title: "Full-Stack JS/TS Developer · Generative AI",
-      subtitle: "AI Developer · Product Engineer · AI agents · LLM · RAG · React · Next.js · Supabase",
-      summary: "9 years in IT since 2016 (project lead at Renault, then 7 years as IT manager). Full-stack JS/TS developer focused on generative AI, with a product and IT systems background. I build web applications through to production with React, Next.js, TypeScript, Supabase/PostgreSQL and AI coding agents: specifications, small increments, code review, testing and delivery. 3 automotive projects since 2024.",
+      title: "IT Project Manager and Full-Stack Developer",
     },
     hero: {
       availability: "Available now — remote or Normandy, France",
-      eyebrow: "Full-Stack JS/TS Developer · Generative AI",
-      kicker: "I design and ship web applications, from the first need to production.",
-      headline: ["I design and ship web applications,", "from the first need to production"],
-      intro: "A cross-functional background in IT systems, project management and development. I scope the need, build with React, Next.js and Supabase, and rely on generative AI with a demanding method: specifications, small increments, code review and testing.",
-      codeFile: "profile.ts",
-      primaryCta: "Explore BonneOccaz",
+      kicker: "I scope the need, run the delivery and build web applications.",
       secondaryCta: "Download résumé",
-      stats: [
-        { value: "Since 2016", label: "working across IT" },
-        { value: "3 projects", label: "designed for automotive" },
-        { value: "MVP → prod", label: "scoping, demos and iterations" },
-      ],
-      loop: [
-        { label: "Understand", note: "business need" },
-        { label: "Design", note: "MVP & project instructions" },
-        { label: "Build", note: "full-stack & coding agents" },
-        { label: "Ship", note: "tests, review & production" },
-        { label: "Learn", note: "product iterations" },
-      ],
-      release: "Featured product · BonneOccaz, in beta",
     },
     projectsSection: {
       eyebrow: "Featured product",
@@ -313,20 +387,18 @@ export const cvContent = {
       visit: "View live product",
       showcase: "Real screenshots of bonneoccaz.fr, on desktop and mobile.",
       role: "Designed and built independently with AI",
-      architecture: "Help assistant · RAG/CAG",
       otherTitle: "Other projects",
-      otherDescription: "Two more automotive products, built with the same method.",
+      otherDescription: "Two more automotive products, built with the same method, and a company website.",
       otherVisit: "Visit the site",
       technicalDetails: "Sources, implementation and evaluation",
       corpus: "97 public FAQ entries and 11 professional guide sections for the authenticated Pro assistant. PostgreSQL/Supabase full-text search and text similarity, with a local fallback. Up to four sources are passed to the language model (LLM).",
       safeguards: "A minimum relevance threshold, validation of cited source IDs, and fallback answers or support referrals. Tests cover fabricated citations, injection attempts and public/Pro separation. Configurable CAG mode retains the RAG citation restrictions.",
       evaluation: "A 32-question pilot for local retrieval checks whether the expected document appears in the top three results, with a 90% threshold. This evaluation does not yet systematically measure the accuracy and faithfulness of generated answers.",
-      examplesTitle: "Two implementation examples",
       examples: [
         { title: "Compare before choosing", body: "An AI advisor helps clarify the need and find a vehicle on the platform. Listing search and comparison, a price indicator and cost estimates complete the journey." },
         { title: "Answer from controlled sources", body: "For platform help, document retrieval in Supabase/PostgreSQL, citation validation and separation of public and Pro content. Fallback answers take over when sources are insufficient." },
       ],
-      aiScope: "Help with using BonneOccaz, based on an internal corpus versioned in Git. No access to the Web or personal account data. The diagram above is illustrative.",
+      aiScope: "Help with using BonneOccaz, based on an internal corpus versioned in Git. No access to the Web or personal account data.",
     },
     project: {
       name: "BonneOccaz.fr",
@@ -361,7 +433,6 @@ export const cvContent = {
           "Quality: automated tests and database contract tests before every release",
         ],
         showcase: {
-          bar: "revguessr.com",
           caption: "Real screenshots of revguessr.com, on desktop and mobile.",
           desktopAlt: "RevGuessr home page on desktop, with the express challenge",
           mobileAlt: "RevGuessr home page on mobile",
@@ -381,12 +452,34 @@ export const cvContent = {
           "Interface and guides in French, English and Spanish, automated release packaging",
         ],
         showcase: {
-          bar: "Assetto Corsa · Paddock Studio",
           caption: "Montage of real in-game screenshots: the Driving and World panels, then the app’s alerts on the road.",
           desktopAlt: "Paddock Studio driving and scene panels open in game next to a BMW M3 in the mist",
           mobileAlt: "Paddock Studio alerts while driving: scene applied, track condition and adapted configuration",
         },
         tags: ["Lua", "Custom Shaders Patch", "Python", "Assetto Corsa", "AI agents"],
+      },
+      {
+        id: "normandie-structures-site",
+        name: "Normandie Structures",
+        url: shared.normandieStructures,
+        status: "Live",
+        kind: "Company website",
+        description: "The website of Normandie Structures, a tensile architecture and steel structure company. The 3D home page shows a tennis court cover being assembled, then the site presents the company’s solutions, projects and expertise, in three languages.",
+        features: [
+          "3D home page: design, calculations, fabrication and assembly of a tennis court cover as the page scrolls",
+          "One page per solution, from tensile architecture to bespoke steel structures",
+          "Around 40 projects to filter by type of structure, each with its own page",
+          "Dedicated pages for tennis, padel and swimming pools, with frequently asked questions",
+          "Project enquiry form and cookie preferences",
+          "French, English and Spanish versions, light and dark themes, mobile layout",
+          "Static pages, sitemap and language versions declared for search engines",
+        ],
+        showcase: {
+          caption: "Real screenshots of normandie-structures.fr: the home page on desktop, the finished structure on mobile.",
+          desktopAlt: "Normandie Structures home page on desktop, with a 3D tennis court in a village",
+          mobileAlt: "Normandie Structures website on mobile, with the finished tennis court cover",
+        },
+        tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Three.js"],
       },
     ] satisfies SideProject[],
     methodSection: {
@@ -400,17 +493,6 @@ export const cvContent = {
         { title: "Ship", body: "Testing, verification of every release, CI/CD." },
       ],
     },
-    costCard: {
-      title: "Compare the budget",
-      vehicle: "PORSCHE 911",
-      price: "Listing price",
-      priceValue: "€80,000",
-      fees: "Estimated registration fees",
-      feesValue: "+ €6,768",
-      total: "Estimated total cost",
-      totalValue: "€86,768",
-      note: "Demonstration example taken from BonneOccaz, not for sale.",
-    },
     experienceSection: {
       eyebrow: "Experience",
       title: "Product, business and technology",
@@ -419,7 +501,7 @@ export const cvContent = {
     experiences: [
       {
         id: "product-builder",
-        title: "Full Stack Builder / JS/TS Developer",
+        title: "Full-Stack JS/TS Developer",
         company: "Independent · BonneOccaz.fr, RevGuessr.com and Paddock Studio",
         period: "2024 — Present",
         note: "Projects started alongside my role at Normandie Structures in 2024–2025.",
@@ -445,7 +527,7 @@ export const cvContent = {
           "Owned IT systems single-handedly for 7 years: hardware, software, network and business apps",
           "Gathered team requirements, then selected and deployed suitable solutions",
           "Provided user support, incident management and training",
-          "Coordinated vendors and led technical projects through to go-live",
+          "Led projects and vendors through to go-live: schedule, budget, acceptance testing and reporting to management",
         ],
         tags: ["IT strategy", "Project Management", "Audit", "Support", "Training"],
       },
@@ -479,15 +561,15 @@ export const cvContent = {
       languages: "Languages",
     },
     skills: [
+      { name: "Leadership & collaboration", skills: ["Project management", "IT strategy", "Requirements gathering", "Business analysis", "Vendor coordination", "Agile / Scrum", "Training", "User support"] },
       { name: "Frontend", skills: ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind CSS", "HTML5 / CSS3", "Responsive Design", "UX", "Product discovery", "MVP scoping", "Rapid prototyping"] },
       { name: "Backend & data", skills: ["Node.js", "Supabase", "PostgreSQL", "REST APIs", "SQL", "Auth", "Storage", "RLS", "Realtime", "Stripe", "Data modelling"] },
       { name: "AI & quality", skills: ["Generative AI", "LLM", "RAG / CAG", "AI coding agents", "Testing & code review", "Project instructions", "Retrieval evaluation", "Jest", "Git / GitHub", "CI/CD", "Vercel", "Lua"] },
-      { name: "Systems & collaboration", skills: ["IT strategy", "Project Management", "Business analysis", "Requirements gathering", "User support", "Training", "Vendor coordination", "Agile / Scrum"] },
     ] satisfies SkillCategory[],
     footer: {
       eyebrow: "Available to talk",
       title: "Let’s build something useful",
-      text: "I am looking for a Full-Stack JS/TS Developer, AI Developer or Product Engineer role with AI-assisted development at its core. I am also open to IT project manager and application manager roles, remote or in Normandy, France.",
+      text: "I am looking for an IT project manager or full-stack developer role, remote or in Normandy, France. I am most useful where both are needed: understanding the need, running the delivery and building it myself, with AI as a working tool. I am also open to application manager and Product Engineer roles.",
       email: "Email me",
       github: "View GitHub",
     },

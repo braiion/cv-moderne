@@ -1,204 +1,79 @@
 ---
-name: "Bryan Dupressoir — Night Sapphire CV"
-description: "A professional developer portfolio: night-sapphire dark theme by default with a matching light theme, condensed headline, code card, colour portrait, jade only for signals, continuous (squircle) corners."
+name: "Bryan Dupressoir — Showroom"
+description: "A portfolio staged as a showroom: Bryan as a 3D character leaning on a car that changes colour with each project, then a plain white résumé."
 colors:
-  paper: "#f4f7fc"
-  paper-raised: "#ffffff"
-  ink: "#0b1b3a"
-  muted: "#47567a"
-  line: "#dde5f0"
-  saphir: "#0042ac"
-  saphir-2: "#00337f"
-  ocean: "#00d3fb"
-  jade: "#83fd80"
-  jade-hover: "#a6ffa3"
-  on-jade: "#062a1a"
-  deep: "#021a47"
-  ice: "#eaf6ff"
-  engine: "#021a47"
-  engine-muted: "#a9bedc"
-  dark-paper: "#060c18"
-  dark-paper-raised: "#0d1729"
-  dark-ink: "#e6edf3"
-  dark-muted: "#a9b8cc"
-  dark-line: "#1c2a40"
-  dark-saphir: "#003a98"
-  dark-cobalt-text: "#00d3fb"
-  dark-engine: "#010b1f"
+  studio: "#f3f3f1"
+  bonneoccaz: "#5b2be0"
+  revguessr: "#d3141d"
+  paddock-studio: "#c2c9c7"
+  normandie-structures: "#0073b5"
+  night: "#0a0a0c"
+  paint: "#ffc21a"
+  ink: "#111111"
+  paper: "#ffffff"
 typography:
-  display:
-    fontFamily: "Archivo (wdth 68), Helvetica Neue, Arial, sans-serif"
-    fontSize: "clamp(3.4rem, 8.4vw, 8.25rem)"
-    fontWeight: 900
-    lineHeight: 0.86
-    letterSpacing: "-0.015em"
-  headline:
-    fontFamily: "Archivo (wdth 78), Helvetica Neue, Arial, sans-serif"
-    fontSize: "clamp(2.25rem, 5vw, 4.5rem)"
-    fontWeight: 760
-    lineHeight: 0.98
-    letterSpacing: "-0.035em"
   title:
-    fontFamily: "Archivo (wdth 80), Helvetica Neue, Arial, sans-serif"
-    fontSize: "clamp(1.5rem, 2.6vw, 2.125rem)"
-    fontWeight: 760
-    lineHeight: 1.05
-    letterSpacing: "-0.02em"
+    fontFamily: "Hanken Grotesk, Helvetica Neue, Arial, sans-serif"
+    fontWeight: 800
+    letterSpacing: "-0.025em"
   body:
-    fontFamily: "Archivo (wdth 100), Helvetica Neue, Arial, sans-serif"
-    fontSize: "1.0625rem"
-    fontWeight: 400
-    lineHeight: 1.6
-  label:
-    fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
-    fontSize: "0.8125rem"
-    fontWeight: 700
-    letterSpacing: "0.06em"
-  data:
-    fontFamily: "JetBrains Mono, ui-monospace, monospace"
-    fontSize: "0.875rem"
-    fontWeight: 500
+    fontFamily: "Hanken Grotesk, Helvetica Neue, Arial, sans-serif"
+    fontSize: "17px"
+    lineHeight: 1.55
 rounded:
-  2xs: "0.1875rem"
-  xs: "0.375rem"
-  sm: "0.625rem"
-  md: "0.875rem"
-  lg: "1.25rem"
-  xl: "1.75rem"
-  2xl: "2.5rem"
-  pill: "999px"
-  circle: "50%"
+  control: "10px"
 spacing:
-  gutter: "clamp(1rem, 4vw, 3rem)"
-  column-gap: "1.5rem"
-  section: "clamp(4rem, 8vw, 7rem)"
-  head-to-evidence: "clamp(2.5rem, 5vw, 4.5rem)"
+  gutter: "clamp(20px, 3.6vw, 64px)"
+  resume-section: "clamp(72px, 9vw, 140px)"
 components:
-  button-primary:
-    backgroundColor: "{colors.jade}"
-    textColor: "{colors.on-jade}"
-    rounded: "{rounded.md}"
-    padding: "0.85rem 1.4rem"
-    height: "3.25rem"
-  button-ghost:
+  button:
     backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-    padding: "0.85rem 1.4rem"
-  button-paper:
-    backgroundColor: "{colors.jade}"
-    textColor: "{colors.on-jade}"
-    rounded: "{rounded.md}"
-  status-flap:
-    backgroundColor: "{colors.jade}"
-    textColor: "{colors.on-jade}"
-    typography: "{typography.data}"
-    rounded: "{rounded.xs}"
-  card:
-    backgroundColor: "{colors.ice}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-  panel:
-    rounded: "{rounded.xl}"
-  chip:
-    rounded: "{rounded.pill}"
+    height: "50px"
+    padding: "0 24px"
+    rounded: "{rounded.control}"
+  button-solid:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
 ---
 
-# Design System: Bryan Dupressoir — Sapphire CV
+# Design System: Showroom
 
 ## 1. Overview
 
-**Creative North Star: "A senior developer's workspace at night."** Dark by default (night sapphire), with a matching light theme from the toggle. The hero leads with what the owner does — designing and shipping web applications — then the cross-functional background; AI appears as a framed delivery method, never as the opening claim. It replaced (November 2026) the louder full-sapphire poster hero, judged not professional enough.
+Bryan is the subject. The first screen shows him as a 3D character, in the style of an animated film, leaning on the wing of the car, with his name, role, experience, availability and two actions beside him. As the page scrolls he walks from one project to the next: a light gate repaints the car, the project colour floods the room and the real screenshots rise from the floor. The résumé follows on plain white. At the end the room goes dark, the headlights light up the contact section and Bryan's photo appears, once, at the bottom.
 
-Order: hero (availability, `// role` eyebrow, condensed headline, intro, actions, `profil.ts` code card, straight colour portrait with a sapphire offset and the product-loop card low-right) → facts strip → stack band → BonneOccaz case with the live site's cost card and the RAG/CAG module → method (4 steps) → experience → skills → education → sapphire contact band.
+Page order: hero, BonneOccaz, RevGuessr, Paddock Studio, Normandie Structures, résumé (method, experience, skills, project details, other projects), contact.
 
-**Key Characteristics:**
-- Sapphire glows and fields, ocean accents on dark (sapphire on light), jade only for the primary action and live states.
-- Continuous corners from one radius scale; circles only for dots.
-- The portrait is in colour, straight, never covered at face height.
-- The code card and product-loop card stay dark editor panels in both themes.
-- Mono appears only for data: periods, years, states, the eyebrow and code.
+## 2. Two layouts, one content
 
-## 2. Colors
+The server sends a complete flat page: coloured sections, a still of the welcome, flat screenshots. Where the scene can run, `SceneStart` sets `data-scene="wait"` before the first paint: the page takes its final layout at once and asks for the 3D files. The still (`public/showroom/welcome*.webp`) is a capture of the first image of the scene, in the same place. While the files arrive, its car goes from grey to yellow behind a line of light, and a small label gives the progress. `data-scene="on"` then hides the still. Take the stills again whenever the pose, the framing or the light of the welcome changes. No WebGL, a loading error, a lost graphics context, no JavaScript or the browser's data saver all leave the flat page. Nothing may exist only in 3D.
 
-### Primary
-- **Saphir** (#0042ac; dark #003a98): hero field, contact band, active RAG node, structural accents. White text on saphir ≈ 8.7:1.
-- **Ocean** (#00d3fb): third line of the hero headline, fact numbers, stack band, links on dark. Display and data only, never long reading text on light paper.
-- **Jade** (#83fd80, text #062a1a): primary buttons, availability dot and sticker, "EN PROD" state. Never a background region.
+Below 900px the scene sits above the text instead of beside it, and the figure stays in view at every stage, transitions included. The value is shared by `COMPACT_WIDTH` in `stages.ts` and the media query in `globals.css`.
 
-### Neutral
-- **Paper** (#eef6ff / dark #04112b): page ground for reading sections.
-- **Paper Raised** (#ffffff / dark #0a1d42): the education panel.
-- **Ink** (#06204f / dark #eef6ff): text and 2px section rules.
-- **Muted** (#3d5578 / dark #a9bedc): secondary reading text, ≥7:1 on paper.
-- **Deep** (#021a47): offset shadows, stack band, current-step row.
+## 3. Colour
 
-### Named Rules
-**The One-Signal Rule.** Jade appears on at most one action per view plus state markers.
-**The On-Saphir Rule.** Secondary text on saphir is white at 84% opacity minimum.
+One colour per stage, defined in `src/lib/showroom/stages.ts` and mirrored as `--stage-room` in `globals.css`. White text on violet, red, blue and night; ink on studio, grey and paper. The palette is fixed: there is no light/dark switch.
 
-## 3. Typography
+## 4. Typography
 
-**Display / body:** Archivo variable (`wdth` axis). **Data:** JetBrains Mono 500.
+One family everywhere, sharing image included: Hanken Grotesk, 800 for titles, 700 for the role and buttons, 600 for facts, regular for reading. Hierarchy comes from size and weight only. The name is a normal page title, never a giant display. No text below 14px.
 
-- **Display** (900, wdth 68, clamp(3.4rem, 8.4vw, 8.25rem), lh 0.86, uppercase): hero headline in three lines — solid, outline, ocean with deep offset shadow.
-- **Headline** (760, wdth 78): section titles, max 16ch.
-- **Title** (760, wdth 80): experience titles, evidence title.
-- **Body** (400, 1.0625rem, lh 1.6): reading copy, max 54–60ch.
-- **Label** (700, 0.8125rem, uppercase, 0.06em).
-- **Data** (JetBrains Mono 500): periods, years, states.
+## 5. Shape and components
 
-## 4. Shape
+Buttons, labels, photo and flat screenshots share one 10px radius (`--radius`). 2px rules, no cards, no drop shadows on the interface, no icons. Buttons are outlined, solid for the main action, underlined for secondary links. Lists are separated by hairlines.
 
-One radius scale, exposed as `--radius-*` tokens in `globals.css` and mirrored in `rounded` above. No literal radius values outside circles.
+## 6. Motion
 
-| Token | Value | Squircle value | Used by |
-|---|---|---|---|
-| 2xs | 0.1875rem | — | list markers |
-| xs | 0.375rem | — | status flaps, case status |
-| sm | 0.625rem | 0.875rem | BD mark, utility buttons, photo caption, current loop row, skip link |
-| md | 0.875rem | 1.25rem | buttons, nav contact, RAG flow nodes, cache box |
-| lg | 1.25rem | 1.75rem | floating cards, fact cards |
-| xl | 1.75rem | 2.5rem | portrait, engine panel, education panel |
-| 2xl | 2.5rem | 3.5rem | contact band top edge |
-| pill | 999px | — | availability chip |
+- The scroll position drives the scene. The figure walks to its next place with real steps, and shifts, looks and blinks a little when it rests.
+- The figure touches what it leans on: soft contact shades under the hand, the body, the hem and the shoes (`shade.ts`) fade as the parts move apart. They never fall on the face.
+- The first screen keeps the car secondary: it never stands in front of the figure.
+- The car follows the pointer directly, keeps its momentum and returns to its pose when the visitor scrolls on. Left and right arrow keys do the same.
+- Reduced motion: no walk and no camera travel, one fixed view and pose per stage.
+- Rendering stops when nothing moves or the résumé covers the scene. The resolution follows what the device can draw (`sharpness.ts`).
 
-**The Continuous-Corner Rule.** Where `corner-shape: squircle` is supported, every tokenised element uses it and the scale steps up (right column) so the softness matches the plain-radius fallback. Nested shapes stay concentric: an inner radius is never larger than its container's.
+## 7. Rules
 
-## 5. Elevation
-
-The hero is the only layered zone: deep offset shadows (portrait, primary button), soft drop shadows on floating cards, a radial ocean glow and fine grain. Reading sections stay flat, structured by rules and the raised education panel.
-
-## 6. Components
-
-### Buttons
-- **Shape:** `md` radius, 3.25rem min height, 0.85rem 1.4rem padding, 2px border slot.
-- **Primary:** jade fill, #062a1a text, deep 0.35rem offset; hover lifts 2px and lightens.
-- **Ghost:** 2px outline in the local text colour; hover inverts.
-- **Focus:** 2px outline, 3px offset, follows the radius.
-
-### Status flaps
-Mono uppercase on jade ("EN PROD") or saphir ("PRODUIT EN BÊTA"), `xs` radius. They settle character by character once; reduced motion shows the final text.
-
-### Hero composition
-Copy column: availability chip, `// role` eyebrow, condensed uppercase headline in two lines (second line accent), intro, jade CV download and ghost BonneOccaz action, then the `profil.ts` code card. Portrait column: straight colour portrait (`xl`, sapphire offset), product-loop card placed low and right of the photo (below it on mobile).
-
-### BonneOccaz cost card
-Mirrors the live site's card: listing price, estimated registration fees, estimated total, with the site's own demonstration example (Porsche 911). No invented gauges.
-
-### Navigation
-Glass paper bar (84% paper, blur), 4rem high; saphir "BD" mark (`sm`); ink contact button (`md`).
-
-## 7. Do's and Don'ts
-
-### Do:
-- **Do** take every radius from the scale; add a token before adding a new shape.
-- **Do** keep proof (BonneOccaz, RAG/CAG module) before chronology.
-- **Do** keep factual copy in `src/lib/cv-data.ts`, shared with the PDF.
-- **Do** honour reduced motion and increased contrast.
-
-### Don't:
-- **Don't** use sharp corners on boxed elements or mix ad-hoc radii.
-- **Don't** use grids, tech patterns or generic "AI" backgrounds; the watermark is the surname.
-- **Don't** use jade as a region fill or more than once per view for actions.
-- **Don't** name a specific AI vendor or model in public copy; say "IA", "LLM" or "agents de code IA".
+- Keep factual copy in `src/lib/cv-data.ts` for the site and `src/lib/cv-document.ts` for the PDF, with the same facts. Stage texts are short versions; the complete lists stay in the résumé part.
+- Keep the car credit in the contact section while the model is used (CC BY 4.0), and keep the model free of brand badges.
+- E-mail, phone and town never appear in the server HTML (`src/lib/contact.ts`).
+- Do not name a specific AI vendor or model in public copy; say "IA", "LLM" or "agents de code IA".

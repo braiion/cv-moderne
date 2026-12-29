@@ -1,21 +1,25 @@
 # Bryan Dupressoir — Portfolio et CV
 
 Portfolio bilingue destiné aux recruteurs : parcours informatique, réalisations,
-compétences, contact et CV PDF d’une page. BonneOccaz est le produit présenté ;
-RevGuessr et Paddock Studio figurent dans « Autres projets ».
+compétences, contact et CV PDF d’une page. Un personnage 3D de Bryan accompagne la
+visite, à côté d’une voiture, à travers BonneOccaz, RevGuessr, Paddock Studio et le
+site de Normandie Structures.
 
 ## Fonctionnalités
 
 - Français sur `/`, anglais sur `/en`, avec HTML, titre, description et URL canonique propres à chaque langue.
-- Thèmes clair/sombre, navigation au clavier, menu mobile et préférences de mouvement réduit.
+- Accueil centré sur le profil : personnage adossé à la voiture, nom, métier, disponibilité et CV à télécharger. La photo est en bas de page, avec le contact.
+- Showroom 3D pour les projets : une voiture que l’on tourne à la main, une couleur par projet au défilement, les vraies captures sur écran géant, et le personnage qui marche d’une étape à l’autre. Page complète à plat si la 3D n’est pas disponible.
+- Pendant le chargement, une image fixe identique à la scène : la voiture prend sa couleur au fil du téléchargement, et une étiquette dit quand le défilement est prêt.
+- Navigation au clavier et préférences de mouvement réduit.
 - BonneOccaz : conseiller automobile IA et assistant d’aide sur la plateforme présentés comme deux usages distincts.
-- Export `/api/cv?lang=fr` ou `lang=en`, avec texte sélectionnable, liens cliquables, langue et date de génération.
+- Export `/api/cv?lang=fr` ou `lang=en`, avec texte sélectionnable, liens cliquables et langue déclarée.
 - Aperçus de partage `/og?lang=fr` et `lang=en`, sitemap et robots.
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Framer Motion,
-Lucide et jsPDF. Typographie système ; aucune police distante nécessaire.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, three.js et jsPDF.
+Police unique Hanken Grotesk, hébergée avec le site par `next/font`.
 
 Node.js 22 et npm. Installation depuis le fichier de verrouillage :
 
@@ -29,14 +33,19 @@ pour exécuter ce portfolio. Les liens vers BonneOccaz et GitHub restent externe
 
 ## Structure
 
-- `src/lib/cv-data.ts` : contenu FR/EN, coordonnées et liens publics partagés par le site et le PDF.
+- `src/lib/cv-data.ts` : contenu FR/EN du site, liens publics partagés avec le PDF.
+- `src/lib/cv-document.ts` : textes du CV PDF, en une ligne par fait. Un test vérifie que postes, périodes et employeurs sont les mêmes que sur le site.
+- `src/lib/contact.ts` : coordonnées, encodées pour ne pas figurer en clair dans les pages.
 - `src/app/(fr)/` et `src/app/en/` : deux racines HTML localisées, pour conserver `/` en français.
-- `src/components/Portfolio.tsx` : navigation et composition de la page.
-- `src/components/features/` : profil, produit, parcours, compétences, formation, contact.
+- `src/components/Portfolio.tsx` : composition de la page.
+- `src/components/ui/ShowroomScene.tsx` et `src/lib/showroom/` : scène 3D, chargée à part après la page.
+- `src/components/ui/SceneStart.tsx` : téléchargement des fichiers 3D dès l’ouverture, et avancement affiché.
+- `public/showroom/` : voiture, personnage et poses, compressés, et images fixes de l’accueil. Provenance et licences dans `ASSETS.md`.
+- `src/components/features/` : accueil, projets, méthode, parcours, compétences, contact.
 - `src/lib/portfolio-metadata.ts` : métadonnées et correspondances linguistiques.
-- `src/lib/generate-cv-pdf.ts` : mise en page A4 avec contrôle des limites imprimables.
+- `src/lib/generate-cv-pdf.ts` et `cv-fonts.ts` : mise en page A4 avec contrôle des limites imprimables, police intégrée.
 - `scripts/cv-pdf.mjs` : compilation temporaire du générateur avec TypeScript déjà installé, puis export des PDF.
-- `tests/cv-pdf.test.mjs` : contrôles des deux langues, liens, date et dépassements.
+- `tests/cv-pdf.test.mjs` : contrôles des deux langues, liens, concordance avec le site et dépassements.
 - `DESIGN.md` et `PRODUCT.md` : direction visuelle et contraintes de contenu.
 
 Les langues ont chacune un layout racine. Leur changement effectue un chargement
@@ -56,8 +65,12 @@ node scripts/verify-site.mjs http://localhost:3016
 
 Le build régénère les deux fichiers `output/pdf/CV_Bryan_DUPRESSOIR_FR.pdf` et
 `CV_Bryan_DUPRESSOIR_EN.pdf`. `npm run pdf:generate` permet de les produire seuls.
-Les deux documents sont validés avant d’écraser les exports. Un texte hors colonne
-ou hors page fait échouer la génération, afin qu’il soit corrigé avant publication.
+Les deux documents sont validés avant d’écraser les exports. Un texte trop long pour
+la page fait échouer la génération, afin qu’il soit corrigé avant publication.
+
+Les images fixes `public/showroom/welcome*.webp` sont des captures de la scène. Si la
+pose, le cadrage ou la lumière de l’accueil change, elles sont à refaire, sinon le
+passage à la 3D se voit.
 
 Le contrôle HTTP vérifie les pages localisées et leurs métadonnées, les deux PDF,
 les images de partage, le sitemap, robots et une route absente renvoyant 404.
@@ -69,8 +82,9 @@ ou la compatibilité avec tous les logiciels de recrutement.
 
 Ne pas inventer de chiffres, de résultats ni de compétences. RevGuessr (second
 produit, rendu public en novembre 2026) et Paddock Studio s’appuient sur la
-documentation de leurs dépôts. Les informations techniques du module d’aide
-BonneOccaz ont été fournies par Bryan : corpus versionné, accès public/Pro,
+documentation de leurs dépôts. La présentation du site de Normandie Structures
+s’appuie sur le site en ligne et sur son code. Les informations techniques du
+module d’aide BonneOccaz ont été fournies par Bryan : corpus versionné, accès public/Pro,
 recherche documentaire et garde-fous. Le seuil du pilote de recherche locale ne
 doit pas être présenté comme un taux d’exactitude des réponses générées.
 

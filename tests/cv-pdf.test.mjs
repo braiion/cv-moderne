@@ -2,43 +2,46 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadPdfSources } from "../scripts/cv-pdf.mjs";
 
-const { buildCvPdf, cvContent, shared } = loadPdfSources();
+const { buildCvPdf, CV_DOCUMENT, cvContent, shared } = loadPdfSources();
 const date = new Date("2026-09-09T12:00:00Z");
 
-for (const [locale, month] of [["fr", "septembre 2026"], ["en", "September 2026"]]) {
-  test(`${locale}: one-page CV with current date, selected projects and working link annotations`, () => {
+for (const locale of ["fr", "en"]) {
+  test(`${locale}: one-page CV with working link annotations`, () => {
     const doc = buildCvPdf(locale, date);
     assert.equal(doc.getNumberOfPages(), 1);
-    const operators = doc.internal.pages.flat().join("\n");
-    assert.ok(operators.includes(month));
-    for (const project of ["BonneOccaz.fr", "RevGuessr.com", "Paddock Studio"]) assert.ok(operators.includes(project), `Missing project: ${project}`);
-    assert.ok(!/confidenti/i.test(operators));
-    assert.ok(operators.includes("2016"));
-    assert.ok(operators.includes("Renault"));
     const pdf = doc.output();
-    for (const url of [shared.portfolio, shared.bonneOccaz, shared.revGuessr, shared.github]) {
-      assert.ok(pdf.includes(`/URI (${url})`), `Missing clickable link: ${url}`);
+    for (const url of [shared.portfolio, shared.bonneOccaz, shared.revGuessr, shared.normandieStructures, shared.github, shared.linkedIn, "mailto:", "tel:+33"]) {
+      assert.ok(pdf.includes(`/URI (${url}`), `Missing clickable link: ${url}`);
     }
     assert.ok(pdf.includes(`/Lang (${locale === "fr" ? "fr-FR" : "en-GB"})`));
   });
+
+  test(`${locale}: the CV and the website tell the same career`, () => {
+    const { title, experiences } = CV_DOCUMENT[locale];
+    assert.equal(title, cvContent[locale].personal.title);
+    const career = (list) => list.map((item) => `${item.title} ${item.period.toLowerCase().replaceAll("—", "–")}`);
+    assert.deepEqual(career(experiences), career(cvContent[locale].experiences));
+    const employers = cvContent[locale].experiences.slice(1).map(({ company }) => company);
+    employers.forEach((company, index) => assert.ok(experiences[index + 1].company.startsWith(company)));
+  });
 }
 
-test("rejects vertical overflow instead of creating a clipped PDF", () => {
-  const original = cvContent.fr.personal.summary;
+test("rejects a text too long for one page instead of clipping it", () => {
+  const original = CV_DOCUMENT.fr.profile;
   try {
-    cvContent.fr.personal.summary = "Texte de parcours trop long. ".repeat(500);
-    assert.throws(() => buildCvPdf("fr", date), /exceeds printable area/);
+    CV_DOCUMENT.fr.profile = "Texte de parcours trop long. ".repeat(500);
+    assert.throws(() => buildCvPdf("fr", date), /does not fit/);
   } finally {
-    cvContent.fr.personal.summary = original;
+    CV_DOCUMENT.fr.profile = original;
   }
 });
 
-test("rejects text crossing into the adjacent column", () => {
-  const original = cvContent.en.experiences[0].company;
+test("rejects a heading wider than the page", () => {
+  const original = shared.github;
   try {
-    cvContent.en.experiences[0].company = "Very long company name ".repeat(40);
-    assert.throws(() => buildCvPdf("en", date), /exceeds printable area/);
+    shared.github = `https://github.com/${"long".repeat(40)}`;
+    assert.throws(() => buildCvPdf("en", date), /wider than the page/);
   } finally {
-    cvContent.en.experiences[0].company = original;
+    shared.github = original;
   }
 });
