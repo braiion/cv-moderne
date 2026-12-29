@@ -459,9 +459,7 @@ export async function startShowroom(options: ShowroomOptions) {
   const placeCar = () => {
     // Whatever the visitor did to it, the car is straight again before the figure leans on it.
     car.group.rotation.y = yaw * smooth(clamp((position - 0.15) / 0.45));
-    const headlights = headlightLevel();
-    car.setHeadlights(headlights);
-    room.uniforms.uHeadlights.value = headlights;
+    room.uniforms.uHeadlights.value = headlightLevel();
     car.group.updateMatrixWorld();
     carInverse.value.copy(car.group.matrixWorld).invert();
   };
@@ -498,6 +496,7 @@ export async function startShowroom(options: ShowroomOptions) {
     }, place, !isCompact());
     // The camera follows: it keeps the figure in the picture.
     placeCamera(from, travel);
+    car.setHeadlights(room.uniforms.uHeadlights.value, camera.position);
     unseen = false;
     renderer.render(scene, camera);
   };

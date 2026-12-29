@@ -1,12 +1,14 @@
 import * as THREE from "three";
 import { REFLECTED } from "./reflection";
 import { SHADE_ON_CAR } from "./shade";
-import { clamp } from "./stages";
+import { clamp, smooth } from "./stages";
 
 /** Half the length swept by the light gate that repaints the car. */
 const SWEEP = 2.75;
 /** Outer and inner headlights, left to right. */
 const HEADLIGHTS = [{ x: -0.6, size: 1.5 }, { x: -0.42, size: 1.1 }, { x: 0.42, size: 1.1 }, { x: 0.6, size: 1.5 }];
+/** Metres between a headlight and its halo, towards the visitor: right on the lamp, the front of the car would cut the halo along a hard line. */
+const HALO_AHEAD = 0.6;
 
 function canvasTexture(width: number, height: number, draw: (context: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement("canvas");
@@ -151,11 +153,11 @@ export function createCar(model: THREE.Group, carInverse: THREE.IUniform<THREE.M
     const flare = new THREE.Sprite(new THREE.SpriteMaterial({
       map: glow, color: "#fff0d2", blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false,
     }));
-    flare.position.set(x, 0.6, 2.12);
     flare.renderOrder = 5;
     group.add(flare);
-    return { flare, size };
+    return { flare, size, lamp: new THREE.Vector3(x, 0.6, 2.12) };
   });
+  const toEye = new THREE.Vector3();
 
   return {
     group,
@@ -175,12 +177,16 @@ export function createCar(model: THREE.Group, carInverse: THREE.IUniform<THREE.M
     setShadow(opacity: number) {
       shadowMaterial.opacity = opacity;
     },
-    setHeadlights(level: number) {
+    /** `eye` is the place of the camera in the scene: a halo keeps its size on screen, and fades as its headlight looks away. */
+    setHeadlights(level: number, eye: THREE.Vector3) {
       reflector.emissiveIntensity = level * 6;
-      for (const { flare, size } of flares) {
-        flare.scale.setScalar(size * (0.2 + level * 0.8));
-        flare.material.opacity = level * 0.85;
-        flare.visible = level > 0.01;
+      for (const { flare, size, lamp } of flares) {
+        const distance = group.worldToLocal(toEye.copy(eye)).sub(lamp).length();
+        toEye.divideScalar(distance);
+        flare.position.copy(lamp).addScaledVector(toEye, HALO_AHEAD);
+        flare.scale.setScalar(size * (0.2 + level * 0.8) * (1 - HALO_AHEAD / distance));
+        flare.material.opacity = level * 0.85 * smooth(clamp(toEye.z / 0.55));
+        flare.visible = flare.material.opacity > 0.01;
       }
     },
   };
