@@ -34,6 +34,7 @@ const start = ({ files }: SceneStartProps) => `{
     const expected = files.reduce((total, { size }) => total + size, 0);
     // Respond to a scroll even before React and three.js arrive.
     const earlyScroll = () => {
+      root.toggleAttribute("data-scrolled", window.scrollY > 0);
       root.toggleAttribute("data-early", window.scrollY > 8);
       root.toggleAttribute("data-away", window.scrollY > 72);
     };

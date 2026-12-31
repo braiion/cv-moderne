@@ -34,7 +34,10 @@ export default function ShowroomScene({ label, loading, models }: ShowroomSceneP
   useEffect(() => {
     const root = canvasRef.current?.closest(".showroom");
     if (!root) return;
-    const update = () => root.toggleAttribute("data-away", window.scrollY > 72);
+    const update = () => {
+      root.toggleAttribute("data-scrolled", window.scrollY > 0);
+      root.toggleAttribute("data-away", window.scrollY > 72);
+    };
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
