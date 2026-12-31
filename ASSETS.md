@@ -44,13 +44,13 @@ This inventory covers raster assets shipped from `public/` and `src/app/`. The p
 ## `public/showroom/welcome*.webp`
 
 - **SHA-256:** `welcome` `7FA4F79DC426686997FEF8BC7BA11032238A1350A76833C53BCFB3AA5986BEE3`, `welcome-band` `79A03368B5B70C50F5C6EF29F416C34AA5D99DB3E0226C7C61BFB61D2CCBA740`, `welcome-paint` `F7BB1E0A7D7E21123F30CC0D3554CE87BEACBAC3FDAEC57B877092F24D755FF8`, `welcome-band-paint` `F5BD1B46C0B9E541F79E3213804338E74EC81D4CF82E0D94429921B79159C83D`
-- **Usage:** stills of the first screen for wide windows and phones, and the matching masks of the bodywork, used by `src/components/features/Hero.tsx`.
+- **Usage:** legacy opening frames and paint masks. Kept for reference and no longer requested by the portfolio.
 - **Source and license:** captures of the 3D scene of this project, so the licences of the car and of the character apply.
 
 ## `public/showroom/studio.webp` and `studio-band.webp`
 
 - **SHA-256** — wide `C46005C8B0C350D83CCA4427745C7084033130BB84232DCB2162953E30308D9B`, compact `6BB97BFE7A29285E9FF6CF5B4438567147CC2711DE1E0398F9FD69AA590707E8`.
-- **Usage** — opening frame for the cinema comparison in Hero, also displayed when WebGL is unavailable. The original welcome images remain available for the comparison. The original paint masks are unused in this demo.
+- **Usage** — opening frame displayed by Hero until the first live frame and when WebGL is unavailable. The gallery, skyline, waveform, shutters and structural bays are generated in `src/lib/showroom/studio.ts` without additional asset files.
 - **Source and permission** — captures of this project's Three.js canvas with the existing Bryan avatar and the modified BMW M3 E30 by Martin Trafas (TinoD2), CC BY 4.0, credited in Contact. The studio, sunlight and reflections are procedural. The licenses above apply. No external textures or new models.
 - **Transformation** — Chromium, reduced motion at the top of the French page, canvas only, 2052 × 900 and 886 × 528 (viewport 886 × 1056). Encoded as WebP with Sharp at quality 91.
 

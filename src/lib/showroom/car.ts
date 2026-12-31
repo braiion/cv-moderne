@@ -3,7 +3,7 @@ import { REFLECTED } from "./reflection";
 import { SHADE_ON_CAR } from "./shade";
 import { clamp, smooth } from "./stages";
 
-/** Half the length swept by the light gate that repaints the car. */
+/** Half the length swept by the reflected highlight that repaints the car. */
 const SWEEP = 2.75;
 /** Outer and inner headlights, left to right. */
 const HEADLIGHTS = [{ x: -0.6, size: 1.5 }, { x: -0.42, size: 1.1 }, { x: 0.42, size: 1.1 }, { x: 0.6, size: 1.5 }];
@@ -84,22 +84,22 @@ export function createCar(model: THREE.Group, carInverse: THREE.IUniform<THREE.M
       .replace("#include <project_vertex>", "#include <project_vertex>\nvCarZ = (uCarInverse * modelMatrix * vec4(transformed, 1.)).z;" + SHADE_ON_CAR.place);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nuniform vec3 uPaintFrom, uPaintTo; uniform float uFront, uGlow; varying float vCarZ;" + SHADE_ON_CAR.fragment)
-      .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(uPaintFrom, uPaintTo, 1. - smoothstep(-.02, .02, vCarZ - uFront));")
+      .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(uPaintFrom, uPaintTo, 1. - smoothstep(-.18, .18, vCarZ - uFront));")
       .replace("#include <normal_fragment_begin>", FINE_FOLDS)
       .replace("#include <opaque_fragment>", SHADE_ON_CAR.light + "float fromGate = (vCarZ - uFront) / .1; outgoingLight += vec3(uGlow * exp(-fromGate * fromGate));\n#include <opaque_fragment>");
   };
   const reflector = new THREE.MeshStandardMaterial({ color: "#d9dcdf", roughness: 0.2, metalness: 1, emissive: "#fff1d6", emissiveIntensity: 0 });
   // Image of the high windows in the tinted side glass, in reflection space.
-  const windowLight = { value: 0 };
+  const windowLight = { value: new THREE.Color() };
   const glass = new THREE.MeshPhysicalMaterial({ color: "#050607", roughness: 0.02, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 1.2 });
   glass.onBeforeCompile = (shader) => {
     shader.uniforms.uWindowLight = windowLight;
-    shader.fragmentShader = "uniform float uWindowLight;\n" + shader.fragmentShader.replace("#include <opaque_fragment>", `
+    shader.fragmentShader = "uniform vec3 uWindowLight;\n" + shader.fragmentShader.replace("#include <opaque_fragment>", `
       vec3 r = reflect(-normalize(vViewPosition),normal) * mat3(viewMatrix);
       vec2 uv = vec2(r.z, r.y) / max(.1,r.x);
       float rim = smoothstep(.02,.15,uv.y)*(1.-smoothstep(.72,.79,uv.y));
       float grid = smoothstep(.02,.09,abs(fract(uv.x*6.)-.5))*smoothstep(.02,.09,abs(fract(uv.y*5.)-.5));
-      outgoingLight += vec3(.24,.125,.055) * (grid*.75+.25) * rim * uWindowLight;
+      outgoingLight += vec3(.24,.272,.423) * (grid*.75+.25) * rim * uWindowLight;
       #include <opaque_fragment>
     `);
   };
@@ -145,16 +145,6 @@ export function createCar(model: THREE.Group, carInverse: THREE.IUniform<THREE.M
   underside.layers.set(REFLECTED);
   group.add(underside);
 
-  // The light gate that sweeps over the car while the paint changes.
-  const gate = new THREE.Group();
-  const neon = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, toneMapped: false });
-  for (const [width, height, x, y] of [[2.5, 0.045, 0, 1.72], [0.045, 1.72, -1.25, 0.86], [0.045, 1.72, 1.25, 0.86]]) {
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.045), neon);
-    bar.position.set(x, y, 0);
-    gate.add(bar);
-  }
-  group.add(gate);
-
   const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, toneMapped: false });
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 6), shadowMaterial);
   shadow.rotation.x = -Math.PI / 2;
@@ -184,10 +174,7 @@ export function createCar(model: THREE.Group, carInverse: THREE.IUniform<THREE.M
       const z = -SWEEP + 2 * SWEEP * progress;
       const active = clamp(Math.min(progress, 1 - progress) * 14);
       paint.uFront.value = progress >= 1 ? 99 : progress <= 0 ? -99 : z;
-      paint.uGlow.value = active * 2.2;
-      gate.position.z = z;
-      gate.visible = active > 0.01;
-      neon.opacity = active;
+      paint.uGlow.value = active * .68;
     },
     setShadow(opacity: number) {
       shadowMaterial.opacity = opacity;

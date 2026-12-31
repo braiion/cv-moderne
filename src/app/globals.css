@@ -10,7 +10,7 @@
   --gutter: clamp(20px, 3.6vw, 64px);
   --ink: #111;
   --paper: #fff;
-  --radius: 10px;
+  --radius: 8px;
 }
 
 html { scroll-behavior: smooth; }
@@ -116,11 +116,11 @@ main:focus { outline: none; }
 @keyframes note { from { opacity: 0; } }
 
 .stage--project, .stage--contact { display: grid; gap: 40px; padding-block: 12vh; background: var(--stage-room); color: var(--stage-ink); }
-.stage--projects { --stage-room: #5b2be0; --stage-ink: #fff; }
-.stage--revguessr { --stage-room: #d3141d; --stage-ink: #fff; }
-.stage--paddock-studio { --stage-room: #c2c9c7; --stage-ink: #111; }
-.stage--normandie-structures-site { --stage-room: #0073b5; --stage-ink: #fff; }
-.stage--contact { --stage-room: #0a0a0c; --stage-ink: #fff; }
+.stage--projects { --stage-room: #120f20; --accent: #bd9cff; --stage-ink: #fff; }
+.stage--revguessr { --stage-room: #1d0d13; --accent: #ff887c; --stage-ink: #fff; }
+.stage--paddock-studio { --stage-room: #0d191b; --accent: #72efdc; --stage-ink: #fff; }
+.stage--normandie-structures-site { --stage-room: #0c1724; --accent: #78ccff; --stage-ink: #fff; }
+.stage--contact { --stage-room: #0a0a10; --accent: #ffca60; --stage-ink: #fff; }
 .stage__text { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
 .stage__status { font-weight: 700; }
 .stage h2 { font-size: clamp(36px, 3.9vw, 66px); line-height: 1.02; }
@@ -224,9 +224,10 @@ main:focus { outline: none; }
   .actions .button + .button--bare { margin-inline-start: 0; }
   .method > div, .entry, .columns { grid-template-columns: minmax(0, 1fr); }
 
-  /* The scene stays in a band at the top of the window: the texts scroll below it, the résumé covers it. */
+  /* The scene stays in a band at the top of the window: all texts scroll beneath it, including the résumé. */
   .showroom__scene { bottom: auto; z-index: 1; height: var(--band); }
-  .resume { z-index: 2; }
+  .resume { z-index: 1; }
+  .showroom[data-scene] .resume :is(section, article, summary, a) { scroll-margin-top: calc(var(--band) + 22px); }
   .stage--hero { display: block; padding-block: var(--band) 32px; }
   .hero__stills::before { bottom: auto; height: var(--band); background: linear-gradient(#e8e8e6 0%, #e8e8e6 40%, #e8e8e6 48%, #eeeeec 54%, #f2f2f0 62%, #f7f7f5 100%); }
   .topbar { position: absolute; z-index: 2; top: 14px; left: var(--gutter); }
@@ -237,7 +238,7 @@ main:focus { outline: none; }
 
   .showroom[data-scene] .stage--project { min-height: 0; padding-inline: 0; scroll-margin-top: var(--band); }
   .showroom[data-scene] .stage--project .stage__text { position: static; width: auto; min-height: calc(100svh - var(--band)); margin: 0; padding: 30px var(--gutter) 44px; background: var(--stage-room); }
-  .showroom[data-scene] .stage--contact { min-height: 100svh; padding-top: var(--band); background: var(--stage-room); scroll-margin-top: 0; }
+  .showroom[data-scene] .stage--contact { min-height: calc(100svh - var(--band)); padding-top: 0; background: var(--stage-room); scroll-margin-top: var(--band); }
   .showroom[data-scene] .stage--contact .stage__text { width: auto; margin-bottom: 12px; padding-top: 30px; }
   .showroom[data-scene] .stage :is(a, button) { scroll-margin-top: calc(var(--band) + 16px); }
 
@@ -272,16 +273,8 @@ main:focus { outline: none; }
 }
 
 /* Interactive comparison on the opening shot. */
-.stage--hero .topbar { justify-self: stretch; display: flex; justify-content: space-between; align-items: center; z-index: 3; }
-.views, .orbit-hint { display: none; }
-.showroom[data-scene] .views, [data-compare] .views {
-  display: flex; padding: 4px; background: #100e0deb; color: #fff;
-  border: 1px solid #ffffff47; border-radius: 9px; font-size: 15px;
-}
-.showroom[data-scene="wait"] .views { visibility: hidden; }
-.views button { padding: 7px 17px; border-radius: 5px; cursor: pointer; }
-.views button[aria-pressed=true] { color: #181510; background: #ffc43d; }
-.views button:focus-visible { outline-color: #fff; }
+.stage--hero .topbar { justify-self: stretch; display: flex; justify-content: flex-start; align-items: center; z-index: 3; }
+.orbit-hint { display: none; }
 [data-look="cinema"] { color: #fffaf1; }
 [data-look="cinema"] .hero__stills::before { background: #161414; }
 [data-look="cinema"] .hero__text { z-index: 1; min-width: 0; }
@@ -308,16 +301,12 @@ main:focus { outline: none; }
   [data-look="cinema"] .button { border-radius: 7px; }
 }
 @media (max-width: 899px) {
-  /* Only the navigation crosses the canvas. The switch scrolls behind it. */
+  /* Only the navigation crosses the canvas. The camera hint scrolls behind it. */
   .stage--hero .topbar { right: var(--gutter); z-index: auto; }
   [data-look="cinema"] .topbar { text-shadow: 0 1px 5px #000; }
-  [data-look="cinema"] .hero__text { z-index: auto; background: #151416; margin-inline: calc(-1 * var(--gutter)); padding: 18px var(--gutter) 32px; }
+  [data-look="cinema"] .hero__text { z-index: auto; background: #151416; margin-inline: calc(-1 * var(--gutter)); padding: 43px var(--gutter) 32px; }
   [data-look="cinema"] { padding-bottom: 0; }
-  .views { z-index: 1; position: absolute; top: calc(var(--band) - 13px); right: 0; }
-  .showroom[data-scene] .views, [data-compare] .views { font-size: 14px; }
-  .views button { padding: 5px 10px; }
-  .stage--hero .hero__text { padding-top: 51px; }
-  .showroom[data-scene="on"] [data-look="cinema"] .orbit-hint { z-index: 1; bottom: auto; top: calc(var(--band) + 10px); left: var(--gutter); width: calc(100vw - 2 * var(--gutter) - 155px); line-height: 1.2; }
+  .showroom[data-scene="on"] [data-look="cinema"] .orbit-hint { z-index: 1; bottom: auto; top: calc(var(--band) + 10px); left: var(--gutter); width: auto; line-height: 1.2; }
   .orbit-hint::before { display: none; }
   .stage--hero .topbar nav { position: relative; z-index: 3; width: 100%; gap: 4px clamp(10px,4vw,20px); font-size: clamp(14px,4vw,16px); }
   [data-look="cinema"] .topbar nav::before {
@@ -329,15 +318,40 @@ main:focus { outline: none; }
     .showroom[data-scene="on"] [data-look="cinema"] .orbit-hint { display: none; }
   }
 }
-/* If WebGL fails, the same switch compares the two captured views. */
-.showroom:not([data-scene]) [data-look="original"] .hero__still {
-  content: url("/showroom/welcome.webp");
-  top: 56.2svh; left: 85%; translate: -70% -56.2%; min-width: 0;
-  height: min(100svh,75vw); mask-image: linear-gradient(90deg,transparent,#000 14%);
+
+/* Each project borrows the light of its bay. Keep the writing on a quiet part of the glass. */
+.stage--project .stage__status { color: var(--accent); display: flex; align-items: center; gap: 14px; }
+.stage--project .stage__status::before { content: ""; height: 2px; width: 36px; background: currentColor; }
+.stage--project h2 { color: #fff; letter-spacing: -.045em; text-wrap: balance; }
+.stage--project .stage__text { color: #ecebf0; }
+.stage--project .stage__text li { border-color: #ffffff30; }
+.stage--project .button:not(.button--bare), .stage--contact .button--solid {
+  color: #0c0c10; background: var(--accent); box-shadow: none;
 }
-@media (max-width: 899px) {
-  .showroom:not([data-scene]) [data-look="original"] .hero__still {
-    content: url("/showroom/welcome-band.webp"); top: calc(.467 * var(--band)); left: 78%;
-    translate: -63.87% -46.7%; height: var(--band);
+.stage--project .button:hover, .stage--contact .button:hover { background: white; color: #101016; }
+.stage--project .stage__hint { color: var(--accent); }
+@media (min-width: 900px) {
+  .showroom[data-scene] .stage--project .stage__text {
+    isolation: isolate; gap: clamp(12px, 2vh, 20px);
+    --fade: to right;
+  }
+  .showroom[data-scene] :is(.stage--revguessr,.stage--paddock-studio) .stage__text { --fade: to left; }
+  .showroom[data-scene] .stage--project .stage__text::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    inset: 0 -18vw 0 calc(-1 * var(--gutter));
+    background: linear-gradient(var(--fade),var(--stage-room) 0%, color-mix(in srgb,var(--stage-room) 94%, transparent) 52%, color-mix(in srgb,var(--stage-room) 76%, transparent) 67%, transparent 93%);
+  }
+  .showroom[data-scene] :is(.stage--revguessr,.stage--paddock-studio) .stage__text::before {
+    inset-inline: -18vw calc(-1 * var(--gutter));
+  }
+  .showroom[data-scene] .stage--contact .stage__text { isolation: isolate; position: relative; }
+  .showroom[data-scene] .stage--contact .stage__text::before {
+    content: ""; pointer-events: none; position: absolute; z-index: -1;
+    inset: 0 -12vw -6vh calc(-1 * var(--gutter));
+    background: linear-gradient(90deg, #090910ed 0%, #090910c9 82%, transparent);
+    mask-image: linear-gradient(black calc(100% - 8vh), transparent);
+  }
+  .showroom[data-scene] .stage--contact {
+    background-image: linear-gradient(90deg, #08080fe0, #08080f88 28%, transparent 52%);
   }
 }

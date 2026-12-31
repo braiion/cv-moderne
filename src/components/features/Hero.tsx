@@ -29,10 +29,6 @@ export default function Hero({ locale }: { locale: Locale }) {
           <a href="#skills">{nav.skills}</a>
           <a href={otherLocale === "en" ? "/en" : "/"} hrefLang={otherLocale} lang={otherLocale}>{showroom.otherLanguage}</a>
         </nav>
-        <div className="views" role="group" aria-label={locale === "fr" ? "Comparer les accueils" : "Compare home screens"}>
-          <button type="button" data-view="original" aria-pressed="false">Original</button>
-          <button type="button" data-view="cinema" aria-pressed="true">{locale === "fr" ? "Cinéma" : "Cinema"}</button>
-        </div>
       </header>
       <div className="stage__text hero__text" data-panel>
         <h1>{name}</h1>

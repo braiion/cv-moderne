@@ -78,7 +78,7 @@ const PLACES: readonly Place[] = [
   { x: -2.2, z: -2.74, yaw: 278 },
   { x: -1.3, z: 2.9, yaw: 296 },
 ];
-/** Bends the way between two places, so that the figure stays clear of the car and of the light gate. */
+/** Bends the way between two places, so that the figure stays clear of the bodywork during the turn. */
 const BENDS = [{ x: 2.15, z: -0.3 }, { x: 1.5, z: -3.5 }, { x: -0.9, z: -3.95 }, { x: -2.6, z: 0.6 }] as const;
 /** Turn of the figure on the last stage, away from the camera. */
 const CONTACT_TURN = -12;
@@ -86,11 +86,20 @@ const CONTACT_TURN = -12;
 /** Where the figure belongs for a given position in the page: it sets off with the scroll and travels with the camera. */
 export function placeAt(position: number, [towards, right]: readonly number[]): Place {
   const last = LAST_STAGE - 1;
-  if (position > last + 0.5) {
+  if (position >= last) {
     const { azimuth } = STAGES[LAST_STAGE];
     const sin = Math.sin(azimuth * RAD);
     const cos = Math.cos(azimuth * RAD);
-    return { x: sin * towards + cos * right, z: cos * towards - sin * right, yaw: azimuth + CONTACT_TURN };
+    // Round the nose on the way to contact. In the compact layout this walk stays in view.
+    const start = PLACES[last];
+    const ratio = smooth(clamp(position - last));
+    const curve = (from: number, bend: number, to: number) =>
+      lerp(lerp(from, bend, ratio), lerp(bend, to, ratio), ratio);
+    return {
+      x: curve(start.x, 2.9, sin * towards + cos * right),
+      z: curve(start.z, 4.35, cos * towards - sin * right),
+      yaw: lerp(start.yaw, azimuth + CONTACT_TURN, ratio),
+    };
   }
   const from = Math.min(last - 1, Math.floor(position));
   const ratio = smooth(clamp(position - from));

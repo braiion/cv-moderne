@@ -4,7 +4,8 @@
  * extra render pass or texture download. All colours here are display RGB.
  */
 export const STUDIO = `
-uniform float uStudio;
+uniform float uClose, uCue;
+uniform vec3 uAccent;
 float strip(float x, float halfWidth, float blur) {
   return 1. - smoothstep(halfWidth - blur, halfWidth + blur, abs(x));
 }
@@ -68,5 +69,89 @@ vec3 soundstage(vec3 world) {
     + .06*strip(beam-.09,.02,.018);
   result += gold * glow * (.45 + haze*2.15) * smoothstep(3.,7.,travel);
   return min(result,vec3(1.));
+}
+
+// A continuous circular gallery. The camera can pass through the near wall:
+// only the far intersection of the ray with the glass is visible.
+float cue(float stage) {
+  return 1. - smoothstep(.0, 1., abs(stage - uCue));
+}
+float hash(float n) {
+  return fract(sin(n * 45.37) * 1147.37);
+}
+vec3 gallery(vec3 world) {
+  vec3 ray = normalize(world - cameraPosition);
+  vec2 dir = normalize(ray.xz);
+  float proj = dot(cameraPosition.xz, dir);
+  float t = -proj + sqrt(max(.001, proj*proj + 81. - dot(cameraPosition.xz, cameraPosition.xz)));
+  vec2 hit = cameraPosition.xz + dir * t;
+  float y = cameraPosition.y + ray.y * t / length(ray.xz);
+  float x = atan(hit.x, hit.y) * 9.167325; // 24 bays of 2.4m
+  float cell = mod(x + 1.2, 2.4) - 1.2;
+  float violet = cue(1.), red = cue(2.), race = cue(3.), blue = cue(4.), night = cue(5.);
+  float light = 1. - .89*night;
+  vec3 tint = uAccent;
+  vec3 warm = mix(tint, vec3(1.), .43);
+  // A skyline at dusk behind the window. Keep the centre of each bay luminous.
+  float cityX = x*3.75;
+  float level = hash(floor(cityX));
+  float roof = .34 + .92 * level;
+  float skyline = 1.-smoothstep(roof-.016, roof+.016, y);
+  float horizon = exp(-.48*abs(y-1.42));
+  vec3 sky = mix(vec3(.065,.068,.115), tint, .12 + .72*horizon);
+  sky += warm * .43 * exp(-2.*abs(y-1.12));
+  sky *= 1. - (.66-.4*blue)*skyline;
+  float dots = rail(cityX,.25,.041,.025)*rail(y,.105,.015,.013);
+  sky += warm * dots * skyline * .58 * step(.56,hash(floor(cityX*4.)+17.*floor(y*9.52)));
+  sky = sky * light + night*vec3(.025,.037,.09);
+  sky += night * skyline * dots * warm * level;
+  // RevGuessr: an illuminated waveform follows the hand as the listening pose settles.
+  float phase = (uCue - 2.) * 10.;
+  float freq = floor(x * 12.5) * .08;
+  float amp = .1 + .85*pow(abs(sin(freq*1.42+phase)),4.)*(.25+.75*abs(sin(freq*13.+phase)));
+  float band = abs(abs(y) - 2.42);
+  float wave = rail(x,.08,.019,.012) * (1.-smoothstep(amp-.02, amp+.02, band));
+  sky = mix(sky, sky*.36 + (.6*warm+.53*tint)*wave + tint*.25*exp(-3.*band),red);
+  // Pit lane shutters and twin horizontal work lights.
+  float tube = strip(y-3.18,.042,.016)+strip(y-3.36,.018,.012);
+  float shutter = rail(y,.135,.01,.012);
+  sky = mix(sky,sky*.23 + tint*(.14-.06*shutter) + warm*(tube+.32*exp(-4.*abs(y-3.25))),race);
+  // Transoms and slender steel uprights. Cross-bracing closes the final blue bays.
+  float post = strip(cell,.063,.017);
+  float frame = max(rail(x,.8,.013,.012), rail(y-.2,1.52,.017,.014));
+  float brace = strip(abs(abs(cell)*2.45 - 1.48) - abs(y-1.76), .05,.025);
+  frame=max(frame,blue*brace);
+  float glass = smoothstep(.19,.225,y)*(1.-smoothstep(4.79,4.84,y));
+  vec3 wall = vec3(.045,.047,.061) + tint * .046;
+  vec3 back = mix(wall,sky,glass*(1.-.78*frame)*(1.-.94*post));
+  back += tint * strip(cell+.047,.009,.009)*glass*.4*light;
+  back += warm * strip(y-.12,.014,.014) * (.24+.48*light);
+  back += tint * light * .18 * exp(-2.*abs(y-1.5));
+  // Recessed overhead bays and a slim continuous lighting rail.
+  float header = strip(y-4.95,.024,.016) * (1.-strip(cell,.14,.02));
+  back += warm * light * (header + .19*exp(-3.*abs(y-4.95)));
+  if(y > .0) return back;
+
+  // Wet satin concrete. Light reflected from the glass is broken up by the same mullions.
+  vec2 p = world.xz;
+  float radius = length(p);
+  float grain = fract(52.9829 * fract(dot(floor(p*210.),vec2(.06711,.005837))));
+  float sheen = exp(-.24*abs(y)) * (1.-.82*strip(cell,.06,.22));
+  float fill = exp(-.058*dot(p,p));
+  vec3 ground = vec3(.061,.061,.084) + fill*vec3(.16,.15,.15);
+  ground += tint*(.055+.29*sheen+.09*fill);
+  ground += warm*.17*exp(-1.3*abs(y));
+  ground *= .92 + grain*.14;
+  float joint = max(rail(p.x,2.4,.004,.012),rail(p.y,2.4,.004,.012));
+  ground *= 1. - .15*joint;
+  // A recessed turntable for BonneOccaz, reflected sound for RevGuessr, painted pit markings for Paddock.
+  float circle = strip(radius-3.38,.014,.017)+.36*strip(radius-3.5,.008,.015);
+  ground += violet*(warm*circle*.82+tint*.16*exp(-5.*abs(radius-3.38)));
+  ground += red*sheen*(.12*tint+.25*warm*wave)*exp(-.18*abs(y));
+  float lane = strip(abs(p.x)-1.48,.036,.014);
+  float dash = strip(abs(p.x)-1.64,.018,.012)*rail(p.y,.62,.18,.014);
+  ground += race*warm*(lane+.78*dash)*.58;
+  ground += blue*tint*.13*strip(cell,.33,.2);
+  return ground * (1.-.81*night);
 }
 `;
