@@ -60,7 +60,7 @@ export const cvContent = {
     nav: { projects: "Projets", experience: "Parcours", skills: "Compétences", contact: "Me contacter" },
     showroom: {
       otherLanguage: "English",
-      sceneLabel: "Bryan en personnage 3D à côté d’une voiture, dans un showroom. Flèches gauche et droite pour faire tourner la voiture.",
+      sceneLabel: "Bryan en personnage 3D à côté d’une voiture, dans un showroom. Flèches gauche et droite pour déplacer la caméra en mode cinéma ou faire tourner la voiture sur les projets.",
       welcomeAlt: "Bryan Dupressoir en personnage 3D, adossé à l’aile d’une voiture jaune",
       portraitAlt: "Portrait de Bryan Dupressoir",
       turnHint: "Faites glisser la voiture pour la tourner.",
@@ -319,7 +319,7 @@ export const cvContent = {
     nav: { projects: "Work", experience: "Experience", skills: "Skills", contact: "Contact me" },
     showroom: {
       otherLanguage: "Français",
-      sceneLabel: "Bryan as a 3D character next to a car, in a showroom. Use the left and right arrow keys to turn the car.",
+      sceneLabel: "Bryan as a 3D character next to a car, in a showroom. Use the left and right arrow keys to move the camera in cinema mode or turn the car in the project sections.",
       welcomeAlt: "Bryan Dupressoir as a 3D character, leaning on the front wing of a yellow car",
       portraitAlt: "Portrait of Bryan Dupressoir",
       turnHint: "Drag the car to turn it.",

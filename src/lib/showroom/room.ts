@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { REFLECTION_GLSL } from "./reflection";
+import { STUDIO } from "./studio";
 import { RAD } from "./stages";
 
 /** Share of the light that the floor sends back, right where an object touches it. */
@@ -27,6 +28,7 @@ uniform float uRows;
 ${REFLECTION_GLSL}
 #endif
 
+${STUDIO}
 float beam(vec2 p, float x) {
   float ahead = p.y - 2.05;
   float side = (p.x - x - ahead * .05 * sign(x)) / (.22 + ahead * .26);
@@ -39,17 +41,18 @@ void main() {
   color *= mix(1.04, .9, smoothstep(3., 24., length(vWorld.xz)));
   color += vec3(.35) * exp(-edge * edge * 9.) * step(.05, uRadius) * step(uRadius, 39.);
   gl_FragColor = sRGBTransferOETF(vec4(color, 1.));
+  if (uStudio > 0.) gl_FragColor.rgb = mix(gl_FragColor.rgb, soundstage(vWorld), uStudio);
   #ifdef FLOOR
     // Light and reflection are laid over the encoded colour. The light comes on top: it is the surface that it falls on.
     vec2 p = (uCarInverse * vec4(vWorld, 1.)).xz;
     vec3 lit = color + uHeadlights * vec3(1., .93, .8) * 1.15 * (beam(p, .56) + beam(p, -.56));
-    vec3 light = (min(sRGBTransferOETF(vec4(lit, 1.)).rgb, 1.) - gl_FragColor.rgb) * ${LIT};
+    vec3 light = (min(sRGBTransferOETF(vec4(lit, 1.)).rgb, 1.) - sRGBTransferOETF(vec4(color, 1.)).rgb) * ${LIT};
 
     vec2 uv = vec2(1. - gl_FragCoord.x / uPicture.x, gl_FragCoord.y / uPicture.y);
     vec4 sharp = texture2D(uSharp, uv);
     float height = softHeightAt(uv);
     float blurred = max(1. - sharp.a, smoothstep(.4, 1.2, spread(height) * uRows));
-    vec4 reflection = mix(sharp * fade(height), texture2D(uSoft, uv), blurred) * ${SHINE};
+    vec4 reflection = mix(sharp * fade(height), texture2D(uSoft, uv), blurred) * mix(${SHINE}, .17, uStudio);
     gl_FragColor.rgb = gl_FragColor.rgb * (1. - reflection.a) + reflection.rgb + light;
   #endif
   // Hides the steps of these very soft gradients.
@@ -63,6 +66,7 @@ void main() {
  */
 export function createRoom(carInverse: THREE.IUniform<THREE.Matrix4>, reflection: Record<string, THREE.IUniform>) {
   const uniforms = {
+    uStudio: { value: 0 },
     uFrom: { value: new THREE.Color() },
     uTo: { value: new THREE.Color() },
     uRadius: { value: 0 },

@@ -31,6 +31,26 @@ export default function ShowroomScene({ label, loading, models }: ShowroomSceneP
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const noteRef = useRef<HTMLParagraphElement>(null);
 
+  // Keep the comparison usable with stills when the browser cannot run WebGL.
+  useEffect(() => {
+    const hero = canvasRef.current?.closest(".showroom")?.querySelector<HTMLElement>("#hero");
+    if (!hero) return;
+    const controller = new AbortController();
+    const views = hero.querySelectorAll<HTMLButtonElement>("[data-view]");
+    hero.dataset.compare = "";
+    for (const button of views) {
+      button.addEventListener("click", () => {
+        hero.dataset.look = button.dataset.view;
+        views.forEach((view) => view.setAttribute("aria-pressed", String(view === button)));
+        hero.dispatchEvent(new Event("viewchange"));
+      }, { signal: controller.signal });
+    }
+    return () => {
+      controller.abort();
+      delete hero.dataset.compare;
+    };
+  }, []);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const root = canvas?.closest<HTMLElement>(".showroom");

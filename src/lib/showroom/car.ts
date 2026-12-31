@@ -89,11 +89,25 @@ export function createCar(model: THREE.Group, carInverse: THREE.IUniform<THREE.M
       .replace("#include <opaque_fragment>", SHADE_ON_CAR.light + "float fromGate = (vCarZ - uFront) / .1; outgoingLight += vec3(uGlow * exp(-fromGate * fromGate));\n#include <opaque_fragment>");
   };
   const reflector = new THREE.MeshStandardMaterial({ color: "#d9dcdf", roughness: 0.2, metalness: 1, emissive: "#fff1d6", emissiveIntensity: 0 });
+  // Image of the high windows in the tinted side glass, in reflection space.
+  const windowLight = { value: 0 };
+  const glass = new THREE.MeshPhysicalMaterial({ color: "#050607", roughness: 0.02, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 1.2 });
+  glass.onBeforeCompile = (shader) => {
+    shader.uniforms.uWindowLight = windowLight;
+    shader.fragmentShader = "uniform float uWindowLight;\n" + shader.fragmentShader.replace("#include <opaque_fragment>", `
+      vec3 r = reflect(-normalize(vViewPosition),normal) * mat3(viewMatrix);
+      vec2 uv = vec2(r.z, r.y) / max(.1,r.x);
+      float rim = smoothstep(.02,.15,uv.y)*(1.-smoothstep(.72,.79,uv.y));
+      float grid = smoothstep(.02,.09,abs(fract(uv.x*6.)-.5))*smoothstep(.02,.09,abs(fract(uv.y*5.)-.5));
+      outgoingLight += vec3(.24,.125,.055) * (grid*.75+.25) * rim * uWindowLight;
+      #include <opaque_fragment>
+    `);
+  };
   const materials: Record<string, THREE.Material> = {
     M3_PAINT: bodywork,
     M3_PLASTIC: new THREE.MeshStandardMaterial({ color: "#0c0c0d", roughness: 0.55 }),
     M3_CHROME: new THREE.MeshStandardMaterial({ color: "#b9bcc0", roughness: 0.16, metalness: 1 }),
-    M3_WINDOWS: new THREE.MeshPhysicalMaterial({ color: "#050607", roughness: 0.02, metalness: 0, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 1.2 }),
+    M3_WINDOWS: glass,
     M3_BLACKOUT: new THREE.MeshStandardMaterial({ color: "#030303", roughness: 1 }),
     M3_SIDE_MIRROR: new THREE.MeshStandardMaterial({ color: "#dfe3e6", roughness: 0.05, metalness: 1 }),
     M3_HEADLIGHT_REFLECTOR: reflector,
@@ -161,6 +175,7 @@ export function createCar(model: THREE.Group, carInverse: THREE.IUniform<THREE.M
 
   return {
     group,
+    windowLight,
     /** Parts that must not appear in the floor reflection. */
     unreflected: new Set<THREE.Object3D>([shadow, ...flares.map(({ flare }) => flare)]),
     setPaint(from: string, to: string, progress: number) {
