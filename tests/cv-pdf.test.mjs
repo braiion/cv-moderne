@@ -16,6 +16,12 @@ for (const locale of ["fr", "en"]) {
     assert.ok(pdf.includes(`/Lang (${locale === "fr" ? "fr-FR" : "en-GB"})`));
   });
 
+  test(`${locale}: Docker is listed once among the skills on both versions`, () => {
+    const web = cvContent[locale].skills.flatMap(({ skills }) => skills);
+    const pdf = CV_DOCUMENT[locale].skills.flatMap(({ items }) => items);
+    for (const skills of [web, pdf]) assert.equal(skills.filter((skill) => skill === "Docker").length, 1);
+  });
+
   test(`${locale}: the CV and the website tell the same career`, () => {
     const { title, experiences } = CV_DOCUMENT[locale];
     assert.equal(title, cvContent[locale].personal.title);

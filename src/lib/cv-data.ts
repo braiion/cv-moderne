@@ -308,7 +308,7 @@ export const cvContent = {
       { name: "Pilotage & collaboration", skills: ["Gestion de projet", "Pilotage SI", "Recueil des besoins", "Analyse fonctionnelle", "Coordination de prestataires", "Agile / Scrum", "Formation", "Support utilisateurs"] },
       { name: "Frontend", skills: ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind CSS", "HTML5 / CSS3", "Responsive Design", "UX", "Product discovery", "Cadrage MVP", "Prototypage rapide"] },
       { name: "Back-end & data", skills: ["Node.js", "Supabase", "PostgreSQL", "API REST", "SQL", "Auth", "Storage", "RLS", "Realtime", "Stripe", "Modélisation des données"] },
-      { name: "IA & qualité", skills: ["IA générative", "LLM", "RAG / CAG", "Agents de code IA", "Tests & revue de code", "Instructions de projet", "Évaluation de la recherche", "Jest", "Git / GitHub", "CI/CD", "Vercel", "Lua"] },
+      { name: "IA & qualité", skills: ["IA générative", "LLM", "RAG / CAG", "Agents de code IA", "Tests & revue de code", "Instructions de projet", "Évaluation de la recherche", "Jest", "Git / GitHub", "CI/CD", "Docker", "Vercel", "Lua"] },
     ] satisfies SkillCategory[],
     footer: {
       eyebrow: "Disponible pour échanger",
@@ -570,7 +570,7 @@ export const cvContent = {
       { name: "Leadership & collaboration", skills: ["Project management", "IT strategy", "Requirements gathering", "Business analysis", "Vendor coordination", "Agile / Scrum", "Training", "User support"] },
       { name: "Frontend", skills: ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind CSS", "HTML5 / CSS3", "Responsive Design", "UX", "Product discovery", "MVP scoping", "Rapid prototyping"] },
       { name: "Backend & data", skills: ["Node.js", "Supabase", "PostgreSQL", "REST APIs", "SQL", "Auth", "Storage", "RLS", "Realtime", "Stripe", "Data modelling"] },
-      { name: "AI & quality", skills: ["Generative AI", "LLM", "RAG / CAG", "AI coding agents", "Testing & code review", "Project instructions", "Retrieval evaluation", "Jest", "Git / GitHub", "CI/CD", "Vercel", "Lua"] },
+      { name: "AI & quality", skills: ["Generative AI", "LLM", "RAG / CAG", "AI coding agents", "Testing & code review", "Project instructions", "Retrieval evaluation", "Jest", "Git / GitHub", "CI/CD", "Docker", "Vercel", "Lua"] },
     ] satisfies SkillCategory[],
     footer: {
       eyebrow: "Available to talk",

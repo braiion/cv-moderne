@@ -65,6 +65,7 @@ Buttons, labels, photo and flat screenshots use a small radius around 8px (`--ra
 ## 6. Motion
 
 - The scroll position drives the scene. The figure walks to its next place with real steps, and shifts, looks and blinks a little when it rests.
+- Bryan slows down over the last steps and turns his head towards the visitor before his feet finish turning. At Normandie Structures he shifts his weight, glances towards the screen and returns his gaze to the visitor. His left hand stays on his hip.
 - The figure touches what it leans on: soft contact shades under the hand, the body, the hem and the shoes (`shade.ts`) fade as the parts move apart. They never fall on the face.
 - The first screen keeps the car secondary: it never stands in front of the figure.
 - On the first screen a horizontal drag or the arrow keys move the camera around Bryan. The first scroll opens up the frame.

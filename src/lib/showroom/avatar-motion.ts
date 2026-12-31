@@ -96,7 +96,7 @@ const PACE = { walk: 1.42, brisk: 2.3 };
 const SIDE_STEP = 0.42;
 /** How it gathers speed, how it slows down as it arrives, and the most it can brake, in metres per second squared. */
 const PUSH = 2.2;
-const SLOW_DOWN = 1.45;
+const SLOW_DOWN = 1.12;
 const BRAKE = 4.5;
 /** At rest, the page must take its place this far before it follows, unless the page has stopped. */
 const SETS_OFF = 0.35;
@@ -339,6 +339,8 @@ const IDLING: Readonly<Record<string, Idling>> = {
   revguessr: { sway: 0.9, head: 0.8, breath: 1, glance: 7, weight: -0.021, holds: { L: "head" } },
   // It looks towards the car: the look aside is for the visitor.
   paddock: { sway: 1, head: 1, breath: 1, glance: -21, weight: -0.023, holds: { R: "hips" } },
+  // The screen is on his right. The pose already puts the weight on the right leg.
+  normandie: { sway: 0.75, head: 0.8, breath: 0.9, glance: -29, weight: 0.021, holds: { L: "hips" } },
   contact: { sway: 1, head: 1, breath: 1, glance: -20, weight: 0.023 },
 };
 /** Seconds this life takes to come once the pose is held, and to leave when the figure is called. */
@@ -356,6 +358,7 @@ const SMILES: Readonly<Record<string, readonly [during: number, after: number]>>
   // It listens.
   revguessr: [0.4, 0.4],
   paddock: [0.7, 0.7],
+  normandie: [0.62, 0.74],
   contact: [0.9, 0.75],
 };
 
@@ -465,6 +468,7 @@ interface Joint {
 interface Pose {
   name: string;
   length: number;
+  finalTurns: THREE.Quaternion[];
   tracks: (THREE.Interpolant | undefined)[];
   base: THREE.Interpolant | undefined;
   feet: Record<"L" | "R", { x: number; z: number; yaw: number }>;
@@ -779,6 +783,8 @@ export function createMotion(group: THREE.Object3D, model: THREE.Object3D, clips
   const goal = new THREE.Quaternion();
   /** Turn of a bone in a pose, relative to its parent and along the axes of the figure. */
   const readTurn = (pose: Pose, at: number, time: number, out: THREE.Quaternion) => {
+    // The last frame also serves as the target for the entire hold, including static clips.
+    if (time >= pose.length && pose.finalTurns[at]) return out.copy(pose.finalTurns[at]);
     const track = pose.tracks[at];
     if (!track) return out.identity();
     const { rest, parentRest } = joints[at];
@@ -793,10 +799,10 @@ export function createMotion(group: THREE.Object3D, model: THREE.Object3D, clips
   const baseShift = new THREE.Vector3();
   for (const clip of clips) {
     if (!clip.name.startsWith("pose-")) continue;
-    const pose: Pose = { name: clip.name.slice(5), ...samplers(clip), length: clip.duration, feet: { L: { x: 0, z: 0, yaw: 0 }, R: { x: 0, z: 0, yaw: 0 } } };
+    const pose: Pose = { name: clip.name.slice(5), finalTurns: [], ...samplers(clip), length: clip.duration, feet: { L: { x: 0, z: 0, yaw: 0 }, R: { x: 0, z: 0, yaw: 0 } } };
     // Where the feet stand in this pose.
     for (let at = 0; at < joints.length; at++) {
-      readTurn(pose, at, pose.length, joints[at].shown);
+      pose.finalTurns.push(readTurn(pose, at, pose.length, joints[at].shown).clone());
       if (at === 0) joints[0].place.copy(joints[0].at).add(readBase(pose, pose.length, baseShift));
       follow(at);
     }
@@ -830,7 +836,14 @@ export function createMotion(group: THREE.Object3D, model: THREE.Object3D, clips
   /** Where a gesture is, for a part of the body that sets off `late` and `takes` so many seconds. */
   const reached = ({ from, to, age }: typeof glance, late: number, takes: number) => mix(from, to, ramp(age, late, late + takes));
   const liveOn = (seconds: number, isOn: boolean) => {
-    if (isOn && awake === 0) idling = IDLING[pose.name] ?? IDLING[NEUTRAL];
+    if (isOn && awake === 0) {
+      idling = IDLING[pose.name] ?? IDLING[NEUTRAL];
+      // Settle onto the other leg before following the open hand towards the screen.
+      if (pose.name === "normandie") {
+        weight.next = 0.35;
+        glance.next = 1.05;
+      }
+    }
     awake = clamp(awake + (isOn ? seconds / COMES : -seconds / GOES));
     if (awake === 0) {
       for (const each of [glance, weight]) Object.assign(each, { from: 0, to: 0, age: 0, next: each.first });
@@ -845,7 +858,7 @@ export function createMotion(group: THREE.Object3D, model: THREE.Object3D, clips
       const chance = lot(++each.count, each === glance ? 7 : 8);
       const isBack = each.to !== 0;
       // Now and then, a short look the other way.
-      const goes = each === glance && lot(each.count, 9) < 0.22 ? -0.45 : 0.75 + 0.25 * chance;
+      const goes = each === glance && idling !== IDLING.normandie && lot(each.count, 9) < 0.22 ? -0.45 : 0.75 + 0.25 * chance;
       const stays = each === glance ? (isBack ? 3 + 5 * chance : 1.6 + 0.9 * chance) : 4.5 + 5 * chance;
       Object.assign(each, { from: each.to, to: isBack ? 0 : goes, age: 0, next: stays });
     }
@@ -1524,6 +1537,9 @@ export function createMotion(group: THREE.Object3D, model: THREE.Object3D, clips
     // The chest goes a little ahead of the hips in a turn, always on the same side.
     windUp.step(clamp(turn, -0.9, 0.9) * 0.08, seconds);
 
+    // Breathing, gaze and balance are applied separately in draw. Once the pose has
+    // settled, its bone springs need no further substeps until the next movement.
+    if (isHeld && resting && sincePose > pose.length + 1) return;
     // --- bones towards the pose
     for (let at = 0; at < joints.length; at++) {
       const each = joints[at];
@@ -1907,7 +1923,10 @@ export function createMotion(group: THREE.Object3D, model: THREE.Object3D, clips
     const share = stage.glance ?? (stage.look === "car" ? 1 : 0);
     // On the move, it looks where it goes, with an eye on the visitor.
     const subject = toVisitor + turnTo(toVisitor, toCar) * share;
-    const aimYaw = subject + turnTo(subject, root.yaw) * gait * 0.55;
+    // Find the visitor with the eyes and head before the feet finish turning.
+    const remaining = Math.hypot(ends.x - root.x, ends.z - root.z);
+    const followsWalk = stage.look === "visitor" ? ramp(remaining, 0.22, 1.05) : 1;
+    const aimYaw = subject + turnTo(subject, root.yaw) * gait * 0.55 * followsWalk;
     const upward = Math.atan2(eye.y - 1.75, Math.hypot(eye.x - fromX, eye.z - fromZ));
     const aimPitch = mix(-clamp(upward, -0.2, 0.2), 0.16, share) + (stage.nod ?? 0) * RAD;
     const isNew = Number.isNaN(gaze.yaw.value);
