@@ -10,6 +10,8 @@ export const COMPACT_WIDTH = 900;
 export interface Stage {
   /** Colour of the floor and backdrop. */
   room: string;
+  /** Light in the panes and the reflected edge on clothes, in display RGB. */
+  tint: readonly [number, number, number];
   paint: string;
   /** Camera angle around the car, in degrees. It only ever increases, so the camera keeps turning the same way. */
   azimuth: number;
@@ -21,12 +23,12 @@ export interface Stage {
 
 /** One stage per section, in page order: welcome, four projects, contact. The framing of each one is in framing.ts. */
 export const STAGES: readonly Stage[] = [
-  { room: "#f3f3f1", paint: "#ffc21a", azimuth: 72, lookY: 1, light: 1 },
-  { room: "#5b2be0", paint: "#5a22ff", azimuth: 84, lookY: 1.5, light: 1 },
-  { room: "#d3141d", paint: "#c4000c", azimuth: 195, lookY: 1.5, light: 1 },
-  { room: "#c2c9c7", paint: "#15181a", azimuth: 258, lookY: 1.5, light: 0.85 },
-  { room: "#0073b5", paint: "#d9e0e5", azimuth: 300, lookY: 1.5, light: 1 },
-  { room: "#0a0a0c", paint: "#ffc21a", azimuth: 384, lookY: 0.8, light: 0.3 },
+  { room: "#151416", tint: [1, .46, .13], paint: "#ffac0c", azimuth: 72, lookY: 1, light: 1 },
+  { room: "#120f20", tint: [.58, .36, 1], paint: "#8045ff", azimuth: 84, lookY: 1.5, light: 1 },
+  { room: "#1d0d13", tint: [1, .19, .145], paint: "#ec1823", azimuth: 195, lookY: 1.5, light: 1 },
+  { room: "#0d191b", tint: [.20, .95, .82], paint: "#39454e", azimuth: 258, lookY: 1.5, light: 0.85 },
+  { room: "#0c1724", tint: [.21, .66, 1], paint: "#d9e0e5", azimuth: 300, lookY: 1.5, light: 1 },
+  { room: "#0a0a10", tint: [1, .55, .19], paint: "#ffac0c", azimuth: 384, lookY: 0.8, light: 0.3 },
 ];
 
 export const LAST_STAGE = STAGES.length - 1;

@@ -1,9 +1,8 @@
 import * as THREE from "three";
 import { REFLECTION_GLSL } from "./reflection";
+import { STUDIO } from "./studio";
 import { RAD } from "./stages";
 
-/** Share of the light that the floor sends back, right where an object touches it. */
-const SHINE = 0.5;
 /** Share of the headlights that the floor shows. */
 const LIT = 0.54;
 
@@ -17,8 +16,7 @@ void main() {
 
 const FRAGMENT = `
 varying vec3 vWorld;
-uniform vec3 uFrom, uTo;
-uniform float uRadius, uHeadlights;
+uniform float uHeadlights;
 uniform mat4 uCarInverse;
 #ifdef FLOOR
 uniform sampler2D uSoft;
@@ -27,6 +25,7 @@ uniform float uRows;
 ${REFLECTION_GLSL}
 #endif
 
+${STUDIO}
 float beam(vec2 p, float x) {
   float ahead = p.y - 2.05;
   float side = (p.x - x - ahead * .05 * sign(x)) / (.22 + ahead * .26);
@@ -34,22 +33,22 @@ float beam(vec2 p, float x) {
 }
 
 void main() {
-  float edge = uRadius - length(vWorld);
-  vec3 color = mix(uFrom, uTo, smoothstep(-.04, .04, edge));
-  color *= mix(1.04, .9, smoothstep(3., 24., length(vWorld.xz)));
-  color += vec3(.35) * exp(-edge * edge * 9.) * step(.05, uRadius) * step(uRadius, 39.);
-  gl_FragColor = sRGBTransferOETF(vec4(color, 1.));
+  vec3 hall = vec3(0.);
+  if (uClose < 1.) hall = gallery(vWorld);
+  if (uClose > 0.) hall = mix(hall, soundstage(vWorld), uClose);
+  gl_FragColor = vec4(hall, 1.);
   #ifdef FLOOR
     // Light and reflection are laid over the encoded colour. The light comes on top: it is the surface that it falls on.
     vec2 p = (uCarInverse * vec4(vWorld, 1.)).xz;
+    vec3 color = sRGBTransferEOTF(vec4(hall, 1.)).rgb;
     vec3 lit = color + uHeadlights * vec3(1., .93, .8) * 1.15 * (beam(p, .56) + beam(p, -.56));
-    vec3 light = (min(sRGBTransferOETF(vec4(lit, 1.)).rgb, 1.) - gl_FragColor.rgb) * ${LIT};
+    vec3 light = (min(sRGBTransferOETF(vec4(lit, 1.)).rgb, 1.) - sRGBTransferOETF(vec4(color, 1.)).rgb) * ${LIT};
 
     vec2 uv = vec2(1. - gl_FragCoord.x / uPicture.x, gl_FragCoord.y / uPicture.y);
     vec4 sharp = texture2D(uSharp, uv);
     float height = softHeightAt(uv);
     float blurred = max(1. - sharp.a, smoothstep(.4, 1.2, spread(height) * uRows));
-    vec4 reflection = mix(sharp * fade(height), texture2D(uSoft, uv), blurred) * ${SHINE};
+    vec4 reflection = mix(sharp * fade(height), texture2D(uSoft, uv), blurred) * mix(.30, .17, uClose);
     gl_FragColor.rgb = gl_FragColor.rgb * (1. - reflection.a) + reflection.rgb + light;
   #endif
   // Hides the steps of these very soft gradients.
@@ -57,15 +56,15 @@ void main() {
 }`;
 
 /**
- * A dome and a floor of the same colour. The next colour floods in from under the car.
+ * A dome and a floor sharing the same ray-traced glass wall.
  * They are drawn after the rest, where nothing hides them: first the dome, down to just below the horizon, then the floor.
  * The floor leaves no depth, which would cut the glow of the headlights along a straight line.
  */
 export function createRoom(carInverse: THREE.IUniform<THREE.Matrix4>, reflection: Record<string, THREE.IUniform>) {
   const uniforms = {
-    uFrom: { value: new THREE.Color() },
-    uTo: { value: new THREE.Color() },
-    uRadius: { value: 0 },
+    uClose: { value: 0 },
+    uCue: { value: 0 },
+    uAccent: { value: new THREE.Color() },
     uHeadlights: { value: 0 },
     uCarInverse: carInverse,
   };

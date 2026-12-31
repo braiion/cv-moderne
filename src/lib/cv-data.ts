@@ -60,12 +60,15 @@ export const cvContent = {
     nav: { projects: "Projets", experience: "Parcours", skills: "Compétences", contact: "Me contacter" },
     showroom: {
       otherLanguage: "English",
-      sceneLabel: "Bryan en personnage 3D à côté d’une voiture, dans un showroom. Flèches gauche et droite pour faire tourner la voiture.",
+      sceneLabel: "Bryan en personnage 3D à côté d’une voiture, dans un showroom. Flèches gauche et droite pour déplacer la caméra en mode cinéma ou faire tourner la voiture sur les projets.",
       welcomeAlt: "Bryan Dupressoir en personnage 3D, adossé à l’aile d’une voiture jaune",
       portraitAlt: "Portrait de Bryan Dupressoir",
       turnHint: "Faites glisser la voiture pour la tourner.",
       pitch: "9 ans d’expérience en informatique : chef de projet en alternance chez Renault, 7 ans responsable informatique, et depuis 2024 des produits web que je conçois et livre moi-même, avec React, Next.js et l’IA.",
-      loading: { progress: "Préparation de la 3D, {} %", ready: "C’est prêt, faites défiler" },
+      loading: {
+        progress: "Préparation de la 3D", scrolling: "La 3D se charge encore", ready: "C’est prêt, faites défiler", loaded: "La 3D est prête",
+      },
+      shortcuts: { label: "Accès rapide", top: "Revenir en haut", resume: "Lire le CV sur la page", short: "CV" },
       details: "Voir le détail",
       showEmail: "Afficher l’e-mail",
       bonneOccazAlt: { desktop: "Page d’accueil de BonneOccaz sur ordinateur", mobile: "Page d’accueil de BonneOccaz sur mobile" },
@@ -305,7 +308,7 @@ export const cvContent = {
       { name: "Pilotage & collaboration", skills: ["Gestion de projet", "Pilotage SI", "Recueil des besoins", "Analyse fonctionnelle", "Coordination de prestataires", "Agile / Scrum", "Formation", "Support utilisateurs"] },
       { name: "Frontend", skills: ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind CSS", "HTML5 / CSS3", "Responsive Design", "UX", "Product discovery", "Cadrage MVP", "Prototypage rapide"] },
       { name: "Back-end & data", skills: ["Node.js", "Supabase", "PostgreSQL", "API REST", "SQL", "Auth", "Storage", "RLS", "Realtime", "Stripe", "Modélisation des données"] },
-      { name: "IA & qualité", skills: ["IA générative", "LLM", "RAG / CAG", "Agents de code IA", "Tests & revue de code", "Instructions de projet", "Évaluation de la recherche", "Jest", "Git / GitHub", "CI/CD", "Vercel", "Lua"] },
+      { name: "IA & qualité", skills: ["IA générative", "LLM", "RAG / CAG", "Agents de code IA", "Tests & revue de code", "Instructions de projet", "Évaluation de la recherche", "Jest", "Git / GitHub", "CI/CD", "Docker", "Vercel", "Lua"] },
     ] satisfies SkillCategory[],
     footer: {
       eyebrow: "Disponible pour échanger",
@@ -319,12 +322,15 @@ export const cvContent = {
     nav: { projects: "Work", experience: "Experience", skills: "Skills", contact: "Contact me" },
     showroom: {
       otherLanguage: "Français",
-      sceneLabel: "Bryan as a 3D character next to a car, in a showroom. Use the left and right arrow keys to turn the car.",
+      sceneLabel: "Bryan as a 3D character next to a car, in a showroom. Use the left and right arrow keys to move the camera in cinema mode or turn the car in the project sections.",
       welcomeAlt: "Bryan Dupressoir as a 3D character, leaning on the front wing of a yellow car",
       portraitAlt: "Portrait of Bryan Dupressoir",
       turnHint: "Drag the car to turn it.",
       pitch: "9 years in IT: apprentice project manager at Renault, 7 years as IT manager, and since 2024 web products I design and ship myself, with React, Next.js and AI.",
-      loading: { progress: "Preparing the 3D scene, {}%", ready: "Ready, scroll down" },
+      loading: {
+        progress: "Preparing the 3D scene", scrolling: "3D is still loading", ready: "Ready, scroll down", loaded: "3D is ready",
+      },
+      shortcuts: { label: "Quick links", top: "Back to top", resume: "Read the résumé on this page", short: "CV" },
       details: "See the details",
       showEmail: "Show e-mail",
       bonneOccazAlt: { desktop: "BonneOccaz home page on desktop", mobile: "BonneOccaz home page on mobile" },
@@ -564,7 +570,7 @@ export const cvContent = {
       { name: "Leadership & collaboration", skills: ["Project management", "IT strategy", "Requirements gathering", "Business analysis", "Vendor coordination", "Agile / Scrum", "Training", "User support"] },
       { name: "Frontend", skills: ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind CSS", "HTML5 / CSS3", "Responsive Design", "UX", "Product discovery", "MVP scoping", "Rapid prototyping"] },
       { name: "Backend & data", skills: ["Node.js", "Supabase", "PostgreSQL", "REST APIs", "SQL", "Auth", "Storage", "RLS", "Realtime", "Stripe", "Data modelling"] },
-      { name: "AI & quality", skills: ["Generative AI", "LLM", "RAG / CAG", "AI coding agents", "Testing & code review", "Project instructions", "Retrieval evaluation", "Jest", "Git / GitHub", "CI/CD", "Vercel", "Lua"] },
+      { name: "AI & quality", skills: ["Generative AI", "LLM", "RAG / CAG", "AI coding agents", "Testing & code review", "Project instructions", "Retrieval evaluation", "Jest", "Git / GitHub", "CI/CD", "Docker", "Vercel", "Lua"] },
     ] satisfies SkillCategory[],
     footer: {
       eyebrow: "Available to talk",

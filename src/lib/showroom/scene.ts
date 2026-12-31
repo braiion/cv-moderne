@@ -36,7 +36,7 @@ export interface ShowroomOptions {
 }
 
 /** Screens slide this far below the floor when their project leaves. */
-const SCREEN_DROP = 5;
+const SCREEN_DROP = 4.5;
 /** Screens stand this far behind the car. */
 const SCREEN_DEPTH = 3.9;
 /** Size of the screens beside a window full of text, then in the band of narrow windows. */
@@ -92,7 +92,7 @@ async function loadModel(url: string, signal: AbortSignal) {
 /** Stands an object behind the car, facing the camera of a given stage. */
 function placeBehindCar(object: THREE.Object3D, azimuth: number, distance: number) {
   object.position.set(-Math.sin(azimuth * RAD) * distance, 0, -Math.cos(azimuth * RAD) * distance);
-  object.rotation.y = azimuth * RAD;
+  object.rotation.set(0, azimuth * RAD, 0);
 }
 
 /** A plate with rounded corners, standing. A flat one is covered by its picture from edge to edge. */
@@ -204,18 +204,15 @@ export async function startShowroom(options: ShowroomOptions) {
   void (async () => {
     for (const project of textures.keys()) await loadScreens(project);
   })();
-  let unpacked = 0.64;
-  options.onProgress(unpacked);
-  const count = <Model,>(model: Model) => {
-    options.onProgress(unpacked += 0.04);
-    return model;
-  };
+  // Decoding may overlap the downloads. Leave progress to the byte counter until all
+  // three files have arrived, even when the small pose file finishes first.
   const [carModel, figureModel, poses] = await Promise.all([
-    loadModel(options.carUrl, signal).then(count),
-    loadModel(options.figureUrl, signal).then(count),
-    loadModel(options.posesUrl, signal).then(count),
+    loadModel(options.carUrl, signal),
+    loadModel(options.figureUrl, signal),
+    loadModel(options.posesUrl, signal),
   ]);
   if (signal.aborted) return;
+  options.onProgress(0.76);
 
   // --- world
   scene.environment = createStudioEnvironment(renderer);
@@ -256,7 +253,12 @@ export async function startShowroom(options: ShowroomOptions) {
       const from = section.getBoundingClientRect().top + y - band;
       return { from, to: Math.max(from, from + band + section.offsetHeight - window.innerHeight) };
     });
-    // The last stage takes over while the résumé hides the scene.
+    // The compact band remains visible above the résumé. Walk to contact as its heading comes up.
+    if (isCompact()) {
+      settled[LAST_STAGE - 1].to = settled[LAST_STAGE].from - band;
+      return;
+    }
+    // On wide screens the résumé covers the set while the lights change.
     const { top, bottom } = cover.getBoundingClientRect();
     settled[LAST_STAGE - 1].to = top + y;
     settled[LAST_STAGE] = { from: bottom + y - canvas.clientHeight, to: Infinity };
@@ -288,6 +290,14 @@ export async function startShowroom(options: ShowroomOptions) {
     dirty = true;
   };
 
+  let orbit = 0;
+  let dragging: { id: number; x: number; start: number } | null = null;
+  const inStudio = () => position < 0.05;
+  const setOrbit = (angle: number) => {
+    orbit = clamp(angle, -12, 12);
+    dirty = true;
+  };
+
   // --- hand: the car follows the pointer, then keeps its momentum
   let yaw = 0;
   let spinSpeed = 0;
@@ -299,7 +309,14 @@ export async function startShowroom(options: ShowroomOptions) {
   /** The car stays put while the figure leans on it. */
   const canTurn = () => position > 0.6;
   canvas.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || !canTurn()) return;
+    if (event.button !== 0 || !event.isPrimary) return;
+    if (inStudio()) {
+      dragging = { id: event.pointerId, x: event.clientX, start: orbit };
+      canvas.setPointerCapture(event.pointerId);
+      canvas.style.cursor = "grabbing";
+      return;
+    }
+    if (!canTurn()) return;
     grab = { x: event.clientX, id: event.pointerId, time: performance.now() };
     spinSpeed = 0;
     turnedAt = position;
@@ -307,6 +324,10 @@ export async function startShowroom(options: ShowroomOptions) {
     canvas.style.cursor = "grabbing";
   }, { signal });
   canvas.addEventListener("pointermove", (event) => {
+    if (dragging?.id === event.pointerId) {
+      setOrbit(dragging.start - (event.clientX - dragging.x) * 55 / canvas.clientWidth);
+      return;
+    }
     if (grab?.id !== event.pointerId) return;
     const now = performance.now();
     const turn = (event.clientX - grab.x) * 0.0085;
@@ -317,6 +338,10 @@ export async function startShowroom(options: ShowroomOptions) {
     dirty = true;
   }, { signal });
   const release = (event: PointerEvent) => {
+    if (dragging?.id === event.pointerId) {
+      dragging = null;
+      canvas.style.cursor = "";
+    }
     if (grab?.id !== event.pointerId) return;
     if (performance.now() - grab.time > 80) spinSpeed = 0;
     grab = null;
@@ -326,6 +351,11 @@ export async function startShowroom(options: ShowroomOptions) {
   canvas.addEventListener("pointercancel", release, { signal });
   canvas.addEventListener("keydown", (event) => {
     const direction = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+    if (direction && inStudio()) {
+      event.preventDefault();
+      setOrbit(orbit - direction * 5);
+      return;
+    }
     if (!direction || !canTurn()) return;
     event.preventDefault();
     turnedAt = position;
@@ -393,9 +423,13 @@ export async function startShowroom(options: ShowroomOptions) {
     const start = frames.shots[from];
     const end = frames.shots[from + 1];
     const value = (key: "elevation" | "distance" | "screenX" | "screenY") => lerp(start[key], end[key], progress);
-    const azimuth = lerp(STAGES[from].azimuth, STAGES[from + 1].azimuth, progress) * RAD;
+    const studio = room.uniforms.uClose.value;
+    const azimuth = lerp(lerp(STAGES[from].azimuth, STAGES[from + 1].azimuth, progress), 60 + orbit, studio) * RAD;
     const elevation = value("elevation") * RAD;
     lookAt.set(0, lerp(STAGES[from].lookY, STAGES[from + 1].lookY, progress), 0);
+    // Pivot around Bryan's hip, so his silhouette holds its place during a drag.
+    lookAt.x = 1.017 * studio;
+    lookAt.z = 1.15 * studio;
     ahead.set(-Math.sin(azimuth) * Math.cos(elevation), -Math.sin(elevation), -Math.cos(azimuth) * Math.cos(elevation));
     right.set(Math.cos(azimuth), 0, -Math.sin(azimuth));
     up.crossVectors(right, ahead);
@@ -404,9 +438,14 @@ export async function startShowroom(options: ShowroomOptions) {
     let screenX = value("screenX");
     let screenY = value("screenY");
 
+    const compact = isCompact();
+    distance = lerp(distance, compact ? 4.85 : 4.65 * Math.max(1, 1.44 / camera.aspect), studio);
+    screenX = lerp(screenX, compact ? 0.50 : 0.75, studio);
+    screenY = lerp(screenY, compact ? 0.495 : 0.485, studio);
+
     // Wherever the figure is on its way, the picture holds it from head to toe; the car too, once the welcome is over.
     outline();
-    const withCar = smooth(clamp(position * 3));
+    const withCar = smooth(clamp(position * 3)) * (1 - studio);
     const above = isCompact() ? NAVIGATION / canvas.clientHeight : FIGURE_EDGE;
     for (let pass = 0; pass < 8; pass++) {
       project(figureBox, figurePoints, distance, screenX, screenY);
@@ -438,21 +477,32 @@ export async function startShowroom(options: ShowroomOptions) {
     camera.setViewOffset(width, height, (0.5 - screenX) * width, (0.5 - screenY) * height, width, height);
   };
 
+  const sun = new THREE.Vector3(6, 4, -2);
+  const sunset = new THREE.Color("#ffd3a3");
+  const white = new THREE.Color(0xffffff);
+  const bounce = new THREE.Color("#392b28");
+  const cues = STAGES.map(stage => ({ ...stage, tint: new THREE.Color(...stage.tint) }));
   const paintRoom = (from: number, travel: number) => {
-    const current = STAGES[from];
-    const next = STAGES[from + 1];
-    const flood = clamp((travel - 0.2) / 0.6);
-    room.uniforms.uFrom.value.set(current.room);
-    room.uniforms.uTo.value.set(next.room);
-    room.uniforms.uRadius.value = flood >= 1 ? 99 : flood * flood * 40;
-    car.setPaint(current.paint, next.paint, clamp((travel - 0.1) / 0.72));
-
-    const light = lerp(current.light, next.light, smooth(travel));
-    scene.environmentIntensity = light;
+    const current = cues[from];
+    const next = cues[from + 1];
+    const studio = 1 - smooth(clamp((position - 0.08) / 0.55));
+    const shift = smooth(clamp((travel - .08) / .84));
+    const accent = room.uniforms.uAccent.value;
+    accent.copy(current.tint).lerp(next.tint, shift);
+    room.uniforms.uCue.value = from + shift;
+    room.uniforms.uClose.value = studio;
+    figure.studio.value.copy(accent).multiplyScalar(lerp(.55, 1, studio));
+    car.windowLight.value.copy(accent);
+    car.setPaint(current.paint, next.paint, shift);
+    const light = lerp(current.light, next.light, shift);
+    scene.environmentIntensity = light * lerp(.75, .45, studio);
     scene.environmentRotation.y = position * 1.1 + yaw * 0.15;
-    skyLight.intensity = 0.5 * light;
-    keyLight.intensity = 0.9 * light;
-    skyLight.groundColor.copy(floorColor.set(current.room).lerp(nextFloorColor.set(next.room), smooth(travel)));
+    skyLight.intensity = .5 * light;
+    keyLight.intensity = (1.1 + .3 * studio) * light;
+    keyLight.color.copy(white).lerp(sunset, studio);
+    const angle = lerp(current.azimuth, next.azimuth, smooth(travel)) * RAD;
+    keyLight.position.set(6 * Math.sin(angle + .72), 5, 6 * Math.cos(angle + .72)).lerp(sun, studio);
+    skyLight.groundColor.copy(floorColor.set(current.room).lerp(nextFloorColor.set(next.room), shift)).lerp(bounce, studio);
     car.setShadow(lerp(0.92, 0.55, clamp(position - LAST_STAGE + 1)));
   };
 
@@ -470,7 +520,11 @@ export async function startShowroom(options: ShowroomOptions) {
       const presence = clamp(1 - Math.abs(position - stage) / 0.52);
       placeBehindCar(group, STAGES[stage].azimuth, SCREEN_DEPTH);
       group.scale.setScalar(scale);
-      group.position.y = -SCREEN_DROP * Math.pow(1 - presence, 3);
+      // Let the displays unfold from behind the roof, with the mobile display closer to the visitor.
+      const rise = smooth(clamp((presence - 0.12) / 0.78));
+      group.position.y = -SCREEN_DROP * (1 - rise);
+      group.rotateX(-0.2 * (1 - rise));
+      group.scale.multiplyScalar(0.9 + 0.1 * rise);
       group.visible = presence > 0;
     }
   };
@@ -613,7 +667,7 @@ export async function startShowroom(options: ShowroomOptions) {
     draw();
   };
   const drawn = new Set<object | undefined>();
-  // The car, the figure and the screens, then the light gate, then the headlights.
+  // The car, the figure and the screens, then the colour transition, then the headlights.
   for (const stage of [1, 0.3, LAST_STAGE]) {
     position = stage;
     drawOnly(() => false);
@@ -632,13 +686,13 @@ export async function startShowroom(options: ShowroomOptions) {
   if (signal.aborted) return;
   if (gl.isContextLost()) throw new Error("WebGL context lost");
 
-  options.onReady();
   // The window may have changed since the warm-up began.
   resize();
   position = targetPosition();
   turnedAt = position;
   unseen = true;
   advance(0);
+  options.onReady();
   // The screenshots of distant stages may come after the scene: when nothing moves, only this draws them.
   for (const project of textures.keys()) void loadScreens(project).then(() => { dirty = true; });
 
@@ -662,6 +716,7 @@ export async function startShowroom(options: ShowroomOptions) {
   const measuredFrom = previous + 2000;
   let drawnAt = 0;
   const isCovered = () => {
+    if (isCompact()) return false;
     const { top, bottom } = cover.getBoundingClientRect();
     return top <= 0 && bottom >= canvas.clientHeight;
   };
@@ -677,6 +732,9 @@ export async function startShowroom(options: ShowroomOptions) {
       return;
     }
     const moving = isMoving();
+    // Hold the frame while reading the long résumé on a phone. Keep drags and resize events live.
+    if (!moving && isCompact() && position === LAST_STAGE - 1
+      && cover.getBoundingClientRect().top < canvas.clientHeight) return;
     // Idle movement alone needs no more than 30 images a second.
     if (!moving && (activity === "still" || now - drawnAt < 30)) return;
     const sinceDrawn = now - drawnAt;

@@ -77,6 +77,8 @@ const OWN_LIGHT = `#include <emissivemap_fragment>
   totalEmissiveRadiance += vec3(1., .95, .88) * outline * behind * uNight * .8
     + diffuseColor.rgb * (uNight * .066 + vec3(1., .96, .91) * front * uFill * mix(uCloth, 1., uSkin))
     + glint * 1.6;
+  float rim = clamp(dot(normalize(vec3(.85,.58,-.52)),mix(normal,volume,head*.7)),0.,1.);
+  totalEmissiveRadiance += uStudio * (rim*rim*.76 + outline*behind*.8);
 }`;
 /** Strength of the light at eye level: in the studio, then on the black stage. */
 const FILL = [0.62, 0.74] as const;
@@ -121,6 +123,7 @@ export function createAvatar(model: THREE.Object3D, clips: readonly THREE.Animat
   const shade = createShade(model);
   const uniforms = {
     ...shade.uniforms,
+    uStudio: { value: new THREE.Color() },
     uNight: { value: 0 },
     uFill: { value: 0 },
     uCloth: { value: 0 },
@@ -151,7 +154,7 @@ export function createAvatar(model: THREE.Object3D, clips: readonly THREE.Animat
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", `#include <common>\n${SHADE_ON_CLOTHES.vertex}`)
         .replace("#include <project_vertex>", `#include <project_vertex>\n${SHADE_ON_CLOTHES.place}`);
-      shader.fragmentShader = `uniform float uNight, uFill, uCloth, uSide, uSkin;\nuniform mat4 uToHead;\nuniform vec2 uEyes[2];\n${shader.fragmentShader
+      shader.fragmentShader = `uniform vec3 uStudio; uniform float uNight, uFill, uCloth, uSide, uSkin;\nuniform mat4 uToHead;\nuniform vec2 uEyes[2];\n${shader.fragmentShader
         .replace("#include <common>", `#include <common>\n${SHADE_ON_CLOTHES.fragment}`)
         .replace("#include <emissivemap_fragment>", OWN_LIGHT)
         .replace("#include <opaque_fragment>", `${SHADE_ON_CLOTHES.light}\n#include <opaque_fragment>`)}`;
@@ -204,6 +207,7 @@ export function createAvatar(model: THREE.Object3D, clips: readonly THREE.Animat
     shadows: [shadow, ...steps.map(({ mesh }) => mesh)],
     /** What the car needs to know of the figure that leans on it. */
     shade: shade.uniforms,
+    studio: uniforms.uStudio,
     height: HEIGHT,
     reach,
     /** Metres left between the figure and its destination. */

@@ -20,6 +20,7 @@ import revGuessrMobile from "../../public/work/revguessr-mobile.webp";
 
 export default function Portfolio({ locale }: { locale: Locale }) {
   const { showroom, project, projectsSection, otherProjects, personal } = cvContent[locale];
+  const { shortcuts } = showroom;
   const [revGuessr, paddockStudio, normandieStructures] = otherProjects;
   // Page order is also the order of the 3D stages (see lib/showroom/stages.ts).
   const projects = [
@@ -77,11 +78,11 @@ export default function Portfolio({ locale }: { locale: Locale }) {
       <ShowroomScene label={showroom.sceneLabel} loading={showroom.loading} models={MODELS} />
       <main id="main-content" tabIndex={-1}>
         <Hero locale={locale} />
-        <SceneStart files={MODEL_FILES} progress={showroom.loading.progress} />
+        <SceneStart files={MODEL_FILES} />
         {projects.map((item, index) => (
           <ProjectStage key={item.id} {...item} detailsLabel={showroom.details} isFirst={index === 0} hint={index === 0 ? showroom.turnHint : undefined} />
         ))}
-        <div className="resume" data-cover>
+        <div id="cv" className="resume" tabIndex={-1} data-cover>
           <Method locale={locale} />
           <Experience locale={locale} />
           <Skills locale={locale} />
@@ -89,6 +90,14 @@ export default function Portfolio({ locale }: { locale: Locale }) {
         </div>
       </main>
       <Contact locale={locale} />
+      <nav className="quick-links" aria-label={shortcuts.label}>
+        <a href="#hero" aria-label={shortcuts.top} title={shortcuts.top}>
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M4 10l6-6 6 6M10 4v13" />
+          </svg>
+        </a>
+        <a href="#cv" aria-label={shortcuts.resume} title={shortcuts.resume}>{shortcuts.short}</a>
+      </nav>
     </div>
   );
 }

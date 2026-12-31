@@ -1,10 +1,10 @@
-import { getImageProps } from "next/image";
 import type { CSSProperties } from "react";
+import { getImageProps } from "next/image";
 import { cvContent, type Locale } from "@/lib/cv-data";
-import welcome from "../../../public/showroom/welcome.webp";
-import welcomeBand from "../../../public/showroom/welcome-band.webp";
-import welcomeBandPaint from "../../../public/showroom/welcome-band-paint.webp";
-import welcomePaint from "../../../public/showroom/welcome-paint.webp";
+import welcome from "../../../public/showroom/studio.webp";
+import welcomeBand from "../../../public/showroom/studio-band.webp";
+import paint from "../../../public/showroom/studio-paint.webp";
+import paintBand from "../../../public/showroom/studio-band-paint.webp";
 
 export default function Hero({ locale }: { locale: Locale }) {
   const { personal, hero, nav, showroom } = cvContent[locale];
@@ -12,24 +12,26 @@ export default function Hero({ locale }: { locale: Locale }) {
   const name = `${personal.firstName} ${personal.lastName[0]}${personal.lastName.slice(1).toLowerCase()}`;
 
   // Stills of the 3D scene, one per layout: they hold its place while it loads, and stay when it cannot run.
-  const { props: wide } = getImageProps({ src: welcome, alt: "", sizes: "123vh", quality: 90 });
-  const { props: band } = getImageProps({ src: welcomeBand, alt: "", sizes: "99vh", quality: 90, loading: "eager", fetchPriority: "high" });
+  const { props: wide } = getImageProps({ src: welcome, alt: "", unoptimized: true });
+  const { props: band } = getImageProps({ src: welcomeBand, alt: "", unoptimized: true, loading: "eager", fetchPriority: "high" });
 
-  const source = <source media="(min-width: 900px)" srcSet={wide.srcSet} sizes={wide.sizes} width={wide.width} height={wide.height} />;
+  const source = <source media="(min-width: 900px)" srcSet={wide.src} width={wide.width} height={wide.height} />;
 
   return (
-    <section id="hero" className="stage stage--hero" data-stage>
-      <div className="hero__stills" style={{ "--paint-wide": `url(${welcomePaint.src})`, "--paint-band": `url(${welcomeBandPaint.src})` } as CSSProperties}>
+    <section id="hero" className="stage stage--hero" data-stage data-look="cinema">
+      <div className="hero__stills" style={{
+        "--paint-wide": `url(${paint.src})`,
+        "--paint-band": `url(${paintBand.src})`,
+      } as CSSProperties}>
         <picture>
           {source}
           <img {...band} className="hero__still" alt={showroom.welcomeAlt} />
         </picture>
-        {/* The same picture in grey, kept to the bodywork: it gives way to the yellow one, from front to rear, as the scene loads. */}
+        {/* The browser shares the same image. Only the painted panels of this copy are visible. */}
         <picture>
           {source}
           <img {...band} className="hero__still hero__primer" alt="" />
         </picture>
-        <span className="hero__still hero__gate" />
       </div>
       <header className="topbar">
         <nav aria-label={locale === "fr" ? "Navigation principale" : "Primary navigation"}>
@@ -49,6 +51,7 @@ export default function Hero({ locale }: { locale: Locale }) {
           <a className="button" href="#contact">{nav.contact}</a>
         </div>
       </div>
+      <p className="orbit-hint">{locale === "fr" ? "Glisser pour déplacer la caméra" : "Drag to move the camera"}</p>
     </section>
   );
 }

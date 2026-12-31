@@ -10,7 +10,7 @@
   --gutter: clamp(20px, 3.6vw, 64px);
   --ink: #111;
   --paper: #fff;
-  --radius: 10px;
+  --radius: 8px;
 }
 
 html { scroll-behavior: smooth; }
@@ -103,32 +103,24 @@ main:focus { outline: none; }
 .hero__text .actions { margin-top: 8px; }
 /* Hyphenated words stay in one piece. */
 .hero__role span { white-space: nowrap; }
-/* Same place and size as the first stage of the 3D scene: the middle of the car, 70% across the picture, stands where framing.ts puts it. */
-.hero__still { --still: min(100svh, 75vw); position: absolute; top: calc(56.2svh - .562 * var(--still)); left: 85%; width: auto; max-width: none; height: var(--still); translate: -70% 0; mask-image: linear-gradient(90deg, transparent, #000 14%); }
-
-/*
- * Until the scene runs, the car of the welcome tells how far it is: grey at first, it takes its colour behind a line of
- * light, from the front to the rear. --load goes from 0 to 1. The line goes from --nose, front of the car in the picture,
- * to --edge, its rear or the side of the window.
- */
-@property --load { syntax: "<number>"; inherits: true; initial-value: 0; }
-.hero__stills { transition: --load .25s linear; }
-.hero__still { --nose: calc(.274 * var(--still)); --edge: min(1.222 * var(--still), 15vw + .856 * var(--still)); --line: calc(var(--nose) + var(--load) * (var(--edge) - var(--nose))); }
-.hero__primer, .hero__gate, .showroom__note { display: none; }
-.showroom[data-scene="wait"] .hero__primer { display: block; filter: grayscale(1) brightness(.91); mask: var(--paint-wide) 0 0 / 100% 100% no-repeat; clip-path: inset(0 0 0 var(--line)); }
-.showroom[data-scene="wait"] .hero__gate { display: block; width: calc(1.222 * var(--still)); mask-image: none; }
-.hero__gate::before { content: ""; position: absolute; top: calc(.43 * var(--still)); left: var(--line); width: 3px; height: calc(.5 * var(--still)); translate: -50% 0; background: #fff; box-shadow: 0 0 22px 7px rgb(255 255 255 / .85); }
+/* Anchor the still at the same point as the orbit camera. */
+.hero__still {
+  position: absolute; top: max(0px, calc(48.5svh - 33.68vw)); left: 75%; width: auto; height: min(100svh, 69.4444vw);
+  max-width: none; translate: -75% 0; object-fit: cover; object-position: 75% 50%;
+  min-width: 100%;
+}
+.showroom__note { display: none; }
 .showroom__note { position: fixed; z-index: 2; bottom: 26px; left: 50%; translate: -50% 0; padding: 9px 16px; border-radius: var(--radius); background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; transition: opacity .3s; }
 .showroom[data-scene] .showroom__note:not(:empty) { display: block; animation: note .2s .3s backwards; }
-.showroom__note[data-done] { opacity: 0; }
+.showroom__note[data-done] { opacity: 0; visibility: hidden; }
 @keyframes note { from { opacity: 0; } }
 
 .stage--project, .stage--contact { display: grid; gap: 40px; padding-block: 12vh; background: var(--stage-room); color: var(--stage-ink); }
-.stage--projects { --stage-room: #5b2be0; --stage-ink: #fff; }
-.stage--revguessr { --stage-room: #d3141d; --stage-ink: #fff; }
-.stage--paddock-studio { --stage-room: #c2c9c7; --stage-ink: #111; }
-.stage--normandie-structures-site { --stage-room: #0073b5; --stage-ink: #fff; }
-.stage--contact { --stage-room: #0a0a0c; --stage-ink: #fff; }
+.stage--projects { --stage-room: #120f20; --accent: #bd9cff; --stage-ink: #fff; }
+.stage--revguessr { --stage-room: #1d0d13; --accent: #ff887c; --stage-ink: #fff; }
+.stage--paddock-studio { --stage-room: #0d191b; --accent: #72efdc; --stage-ink: #fff; }
+.stage--normandie-structures-site { --stage-room: #0c1724; --accent: #78ccff; --stage-ink: #fff; }
+.stage--contact { --stage-room: #0a0a10; --accent: #ffca60; --stage-ink: #fff; }
 .stage__text { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
 .stage__status { font-weight: 700; }
 .stage h2 { font-size: clamp(36px, 3.9vw, 66px); line-height: 1.02; }
@@ -194,6 +186,9 @@ main:focus { outline: none; }
 /* --- layout of the 3D scene, whether it runs or is still on its way: its arrival moves nothing */
 .showroom[data-scene] .stage__hint { display: block; font-size: 15px; font-weight: 600; }
 .showroom[data-scene] .stage--project { display: block; position: relative; min-height: 210vh; padding-block: 0; }
+/* The walk from Paddock is the longest. Leave an extra viewport to read the final
+   project before the résumé starts covering the scene. */
+.showroom[data-scene] .stage--normandie-structures-site { min-height: 310vh; }
 .showroom[data-scene] .stage--project .stage__text { position: sticky; top: 0; justify-content: center; width: min(36vw, 560px); min-height: 100vh; padding-block: 40px; }
 .showroom[data-scene] :is(.stage--revguessr, .stage--paddock-studio) .stage__text { width: min(33.5vw, 560px); margin-left: auto; }
 .showroom[data-scene] .stage--contact { display: flex; flex-direction: column; gap: 16px; min-height: 125vh; padding-block: 0 28px; scroll-margin-top: -25vh; }
@@ -232,24 +227,25 @@ main:focus { outline: none; }
   .actions .button + .button--bare { margin-inline-start: 0; }
   .method > div, .entry, .columns { grid-template-columns: minmax(0, 1fr); }
 
-  /* The scene stays in a band at the top of the window: the texts scroll below it, the résumé covers it. */
+  /* The scene stays in a band at the top of the window: all texts scroll beneath it, including the résumé. */
   .showroom__scene { bottom: auto; z-index: 1; height: var(--band); }
-  .resume { z-index: 2; }
+  .resume { z-index: 1; }
+  .showroom[data-scene] .resume :is(section, article, summary, a) { scroll-margin-top: calc(var(--band) + 22px); }
   .stage--hero { display: block; padding-block: var(--band) 32px; }
   .hero__stills::before { bottom: auto; height: var(--band); background: linear-gradient(#e8e8e6 0%, #e8e8e6 40%, #e8e8e6 48%, #eeeeec 54%, #f2f2f0 62%, #f7f7f5 100%); }
   .topbar { position: absolute; z-index: 2; top: 14px; left: var(--gutter); }
   .topbar nav { gap: 6px 20px; }
-  .hero__still { --still: min(var(--band), 108.7vw); top: calc(.467 * (var(--band) - var(--still))); left: calc(48.7% + .3 * var(--still)); translate: -63.87% 0; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-  .hero__still { --nose: calc(.574 * var(--still)); --edge: min(1.978 * var(--still), 51.3vw + .963 * var(--still)); }
-  .showroom[data-scene="wait"] .hero__primer { mask-image: var(--paint-band); }
-  .showroom[data-scene="wait"] .hero__gate { width: calc(1.978 * var(--still)); }
-  .hero__gate::before { top: calc(.32 * var(--still)); height: calc(.58 * var(--still)); }
+  .hero__still { top: 0; height: var(--band); left: 50%; translate: -50% 0; object-position: 50% 50%; }
   .showroom__note { top: calc(var(--band) - 38px); bottom: auto; padding: 6px 14px; font-size: 14px; }
   .hero__text { gap: 12px; padding-top: 18px; }
 
   .showroom[data-scene] .stage--project { min-height: 0; padding-inline: 0; scroll-margin-top: var(--band); }
   .showroom[data-scene] .stage--project .stage__text { position: static; width: auto; min-height: calc(100svh - var(--band)); margin: 0; padding: 30px var(--gutter) 44px; background: var(--stage-room); }
-  .showroom[data-scene] .stage--contact { min-height: 100svh; padding-top: var(--band); background: var(--stage-room); scroll-margin-top: 0; }
+  /* Hold the heading below the canvas for a short swipe, then let the entire
+     panel scroll normally, even when its text exceeds the available height. */
+  .showroom[data-scene] .stage--normandie-structures-site .stage__text { position: sticky; top: var(--band); }
+  .showroom[data-scene] .stage--normandie-structures-site::after { content: ""; display: block; height: clamp(140px, 30svh, 260px); }
+  .showroom[data-scene] .stage--contact { min-height: calc(100svh - var(--band)); padding-top: 0; background: var(--stage-room); scroll-margin-top: var(--band); }
   .showroom[data-scene] .stage--contact .stage__text { width: auto; margin-bottom: 12px; padding-top: 30px; }
   .showroom[data-scene] .stage :is(a, button) { scroll-margin-top: calc(var(--band) + 16px); }
 
@@ -278,8 +274,152 @@ main:focus { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .showroom[data-scene] :is(.hero__primer, .hero__gate) { display: none; }
   .showroom__note { transition: none; }
   .button { transition: none; }
   .showroom[data-scene] :is(.showroom__scene, .stage, .stage__hint, .stage__shots, .hero__still), .showroom[data-scene] :is(.hero__stills, .stage--contact)::before { transition: none; }
 }
+
+/* Studio opening shot. */
+.stage--hero .topbar { justify-self: stretch; display: flex; justify-content: flex-start; align-items: center; z-index: 3; }
+.orbit-hint { display: none; }
+[data-look="cinema"] { color: #fffaf1; }
+[data-look="cinema"] .hero__stills::before { background: #161414; }
+[data-look="cinema"] .hero__text { z-index: 1; min-width: 0; }
+[data-look="cinema"] .hero__role { color: #ffcd61; }
+[data-look="cinema"] .button--solid { color: #181510; background: #ffc43d; }
+[data-look="cinema"] .button:hover { background: #fffaf1; color: #141412; }
+.showroom[data-scene="on"] [data-look="cinema"] .orbit-hint {
+  z-index: 2; position: absolute; bottom: 30px; right: var(--gutter); display: flex; align-items: center; gap: 12px;
+  font-size: 14px; font-weight: 600; color: #fffaf1;
+}
+.orbit-hint::before { content: ""; width: 32px; height: 2px; background: #ffc43d; }
+@media (min-width: 900px) {
+  [data-look="cinema"] { padding-inline: 5.2vw; grid-template-columns: min(36vw, 600px) 1fr; }
+  [data-look="cinema"]::before {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, #0c0c10ee, #0c0b0eea 29%, #0c0b0e00 57%),
+      linear-gradient(0deg,#0e0b0ac9,transparent 13%);
+  }
+  [data-look="cinema"] .hero__text { gap: clamp(14px, 2.2vh, 24px); }
+  [data-look="cinema"] h1 { font-size: clamp(64px, min(7.1vw,12vh),124px); letter-spacing: -.055em; line-height: .96; max-width: 5.6em; }
+  [data-look="cinema"] .hero__role { font-size: clamp(20px,1.9vw,34px); letter-spacing: -.02em; text-wrap: balance; }
+  [data-look="cinema"] .hero__text > p:not(.hero__role, .hero__facts) { color: #e1dddb; max-width: min(100%, 31em); text-wrap: pretty; font-size: clamp(16px,1.22vw,19px); }
+  [data-look="cinema"] .hero__facts { font-size: 16px; }
+  [data-look="cinema"] .button { border-radius: 7px; }
+}
+@media (max-width: 899px) {
+  /* Only the navigation crosses the canvas. */
+  .stage--hero .topbar { right: var(--gutter); z-index: auto; }
+  [data-look="cinema"] .topbar { text-shadow: 0 1px 5px #000; }
+  [data-look="cinema"] .hero__text { z-index: auto; background: #151416; margin-inline: calc(-1 * var(--gutter)); padding: 43px var(--gutter) 32px; }
+  [data-look="cinema"] { padding-bottom: 0; }
+  .showroom[data-scene="on"] [data-look="cinema"] .orbit-hint { z-index: 1; bottom: auto; top: calc(var(--band) + 10px); left: var(--gutter); width: auto; line-height: 1.2; }
+  .orbit-hint::before { display: none; }
+  .stage--hero .topbar nav { position: relative; z-index: 3; width: 100%; gap: 4px clamp(10px,4vw,20px); font-size: clamp(14px,4vw,16px); }
+  [data-look="cinema"] .topbar nav::before {
+    content: ""; z-index: -1; position: absolute; inset: -14px calc(-1 * var(--gutter)) -24px;
+    background: linear-gradient(#090606db, transparent);
+  }
+  .stage--hero[data-look="cinema"] .hero__text { gap: 8px; }
+  @media (max-width: 349px) {
+    .showroom[data-scene="on"] [data-look="cinema"] .orbit-hint { display: none; }
+  }
+}
+
+/* The welcome overlay belongs to the top of the page, even while the camera catches up. */
+.showroom[data-scene][data-scrolled] [data-look="cinema"] .orbit-hint,
+.showroom[data-scene][data-scrolled] [data-look="cinema"]::before { display: none; }
+@media (min-width: 900px) {
+  .showroom[data-scene][data-scrolled] [data-look="cinema"] :is(.topbar, .hero__text) {
+    text-shadow: 0 1px 3px #000, 0 2px 10px #000b;
+  }
+  .showroom[data-scene][data-scrolled] [data-look="cinema"] .button--solid { text-shadow: none; }
+}
+
+/* Each project borrows the light of its bay. Keep the writing on a quiet part of the glass. */
+.stage--project .stage__status { color: var(--accent); display: flex; align-items: center; gap: 14px; }
+.stage--project .stage__status::before { content: ""; height: 2px; width: 36px; background: currentColor; }
+.stage--project h2 { color: #fff; letter-spacing: -.045em; text-wrap: balance; }
+.stage--project .stage__text { color: #ecebf0; }
+.stage--project .stage__text li { border-color: #ffffff30; }
+.stage--project .button:not(.button--bare), .stage--contact .button--solid {
+  color: #0c0c10; background: var(--accent); box-shadow: none;
+}
+.stage--project .button:hover, .stage--contact .button:hover { background: white; color: #101016; }
+.stage--project .stage__hint { color: var(--accent); }
+@media (min-width: 900px) {
+  .showroom[data-scene] .stage--project .stage__text {
+    isolation: isolate; gap: clamp(12px, 2vh, 20px);
+    --fade: to right;
+  }
+  .showroom[data-scene] :is(.stage--revguessr,.stage--paddock-studio) .stage__text { --fade: to left; }
+  .showroom[data-scene] .stage--project .stage__text::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    inset: 0 -18vw 0 calc(-1 * var(--gutter));
+    background: linear-gradient(var(--fade),var(--stage-room) 0%, color-mix(in srgb,var(--stage-room) 94%, transparent) 52%, color-mix(in srgb,var(--stage-room) 76%, transparent) 67%, transparent 93%);
+  }
+  .showroom[data-scene] :is(.stage--revguessr,.stage--paddock-studio) .stage__text::before {
+    inset-inline: -18vw calc(-1 * var(--gutter));
+  }
+  .showroom[data-scene] .stage--contact .stage__text { isolation: isolate; position: relative; }
+  .showroom[data-scene] .stage--contact .stage__text::before {
+    content: ""; pointer-events: none; position: absolute; z-index: -1;
+    inset: 0 -12vw -6vh calc(-1 * var(--gutter));
+    background: linear-gradient(90deg, #090910ed 0%, #090910c9 82%, transparent);
+    mask-image: linear-gradient(black calc(100% - 8vh), transparent);
+  }
+  .showroom[data-scene] .stage--contact {
+    background-image: linear-gradient(90deg, #08080fe0, #08080f88 28%, transparent 52%);
+  }
+}
+
+/* Only the visible paint receives the grey primer. Account for the cropped ends
+   of the photograph so progress travels across the visible part of the car. */
+.hero__primer { display: none; }
+.showroom[data-scene="wait"] .hero__primer {
+  --start: 51%;
+  --end: min(100%, 75% + 25vw);
+  display: block;
+  filter: grayscale(1) brightness(.93);
+  mask: var(--paint-wide) 75% 50% / cover no-repeat;
+  clip-path: inset(0 0 0 calc(var(--start) + (var(--end) - var(--start)) * var(--load, 0)));
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .showroom[data-scene="wait"] .hero__primer { transition: clip-path .25s linear; }
+  @starting-style {
+    .showroom[data-scene="wait"] .hero__primer { clip-path: inset(0 0 0 var(--start)); }
+  }
+}
+.showroom__note { z-index: 4; background: #100f12f5; box-shadow: inset 0 0 0 1px #ffffff30; }
+.showroom__percent { color: #ffcd61; margin-left: .65em; }
+.showroom:not([data-early]) .after-scroll,
+.showroom[data-early] .at-start,
+.showroom[data-scene="on"] .showroom__waiting,
+.showroom[data-scene="wait"] .showroom__ready { display: none; }
+.showroom[data-scene="wait"][data-early] .showroom__note { animation: none; }
+
+/* Two in-page anchors. The PDF download remains a separate action. */
+.quick-links {
+  position: fixed; z-index: 5; top: max(16px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right));
+  display: flex; align-items: center; padding: 2px; border-radius: var(--radius);
+  background: #141317ed; color: #fff; box-shadow: inset 0 0 0 1px #ffffff36;
+}
+.quick-links a { display: grid; place-items: center; width: 40px; height: 40px; font-size: 15px; font-weight: 700; border-radius: 6px; }
+.quick-links a:last-child { color: #ffcd61; }
+.quick-links a:hover, .quick-links a:focus-visible { background: #ffcd61; color: #121016; outline-offset: 3px; }
+.showroom:not([data-away]) .quick-links a:first-child { display: none; }
+.resume:focus { outline: none; }
+@media (max-width: 899px) {
+  .showroom[data-scene="wait"] .hero__primer {
+    --start: max(19%, 50% - 50vw);
+    --end: min(96%, 50% + 50vw);
+    mask-image: var(--paint-band); mask-position: center;
+  }
+  .showroom[data-scene] .resume { scroll-margin-top: var(--band); }
+  .showroom:not([data-away]) .quick-links { position: absolute; top: calc(var(--band) + 2px); right: var(--gutter); }
+  .quick-links { top: max(8px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+  .quick-links a { width: 36px; height: 36px; font-size: 14px; }
+}
+/* Tab can reach the last actions even on a screen shorter than the sticky panel. */
+.showroom[data-scene] .stage--normandie-structures-site .stage__text:has(:focus-visible) { top: auto; bottom: 0; }
