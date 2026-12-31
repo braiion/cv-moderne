@@ -112,7 +112,7 @@ main:focus { outline: none; }
 .showroom__note { display: none; }
 .showroom__note { position: fixed; z-index: 2; bottom: 26px; left: 50%; translate: -50% 0; padding: 9px 16px; border-radius: var(--radius); background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; transition: opacity .3s; }
 .showroom[data-scene] .showroom__note:not(:empty) { display: block; animation: note .2s .3s backwards; }
-.showroom__note[data-done] { opacity: 0; }
+.showroom__note[data-done] { opacity: 0; visibility: hidden; }
 @keyframes note { from { opacity: 0; } }
 
 .stage--project, .stage--contact { display: grid; gap: 40px; padding-block: 12vh; background: var(--stage-room); color: var(--stage-ink); }
@@ -186,6 +186,9 @@ main:focus { outline: none; }
 /* --- layout of the 3D scene, whether it runs or is still on its way: its arrival moves nothing */
 .showroom[data-scene] .stage__hint { display: block; font-size: 15px; font-weight: 600; }
 .showroom[data-scene] .stage--project { display: block; position: relative; min-height: 210vh; padding-block: 0; }
+/* The walk from Paddock is the longest. Leave an extra viewport to read the final
+   project before the résumé starts covering the scene. */
+.showroom[data-scene] .stage--normandie-structures-site { min-height: 310vh; }
 .showroom[data-scene] .stage--project .stage__text { position: sticky; top: 0; justify-content: center; width: min(36vw, 560px); min-height: 100vh; padding-block: 40px; }
 .showroom[data-scene] :is(.stage--revguessr, .stage--paddock-studio) .stage__text { width: min(33.5vw, 560px); margin-left: auto; }
 .showroom[data-scene] .stage--contact { display: flex; flex-direction: column; gap: 16px; min-height: 125vh; padding-block: 0 28px; scroll-margin-top: -25vh; }
@@ -238,6 +241,10 @@ main:focus { outline: none; }
 
   .showroom[data-scene] .stage--project { min-height: 0; padding-inline: 0; scroll-margin-top: var(--band); }
   .showroom[data-scene] .stage--project .stage__text { position: static; width: auto; min-height: calc(100svh - var(--band)); margin: 0; padding: 30px var(--gutter) 44px; background: var(--stage-room); }
+  /* Hold the heading below the canvas for a short swipe, then let the entire
+     panel scroll normally, even when its text exceeds the available height. */
+  .showroom[data-scene] .stage--normandie-structures-site .stage__text { position: sticky; top: var(--band); }
+  .showroom[data-scene] .stage--normandie-structures-site::after { content: ""; display: block; height: clamp(140px, 30svh, 260px); }
   .showroom[data-scene] .stage--contact { min-height: calc(100svh - var(--band)); padding-top: 0; background: var(--stage-room); scroll-margin-top: var(--band); }
   .showroom[data-scene] .stage--contact .stage__text { width: auto; margin-bottom: 12px; padding-top: 30px; }
   .showroom[data-scene] .stage :is(a, button) { scroll-margin-top: calc(var(--band) + 16px); }
@@ -272,7 +279,7 @@ main:focus { outline: none; }
   .showroom[data-scene] :is(.showroom__scene, .stage, .stage__hint, .stage__shots, .hero__still), .showroom[data-scene] :is(.hero__stills, .stage--contact)::before { transition: none; }
 }
 
-/* Interactive comparison on the opening shot. */
+/* Studio opening shot. */
 .stage--hero .topbar { justify-self: stretch; display: flex; justify-content: flex-start; align-items: center; z-index: 3; }
 .orbit-hint { display: none; }
 [data-look="cinema"] { color: #fffaf1; }
@@ -355,3 +362,54 @@ main:focus { outline: none; }
     background-image: linear-gradient(90deg, #08080fe0, #08080f88 28%, transparent 52%);
   }
 }
+
+/* Only the visible paint receives the grey primer. Account for the cropped ends
+   of the photograph so progress travels across the visible part of the car. */
+.hero__primer { display: none; }
+.showroom[data-scene="wait"] .hero__primer {
+  --start: 51%;
+  --end: min(100%, 75% + 25vw);
+  display: block;
+  filter: grayscale(1) brightness(.93);
+  mask: var(--paint-wide) 75% 50% / cover no-repeat;
+  clip-path: inset(0 0 0 calc(var(--start) + (var(--end) - var(--start)) * var(--load, 0)));
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .showroom[data-scene="wait"] .hero__primer { transition: clip-path .25s linear; }
+  @starting-style {
+    .showroom[data-scene="wait"] .hero__primer { clip-path: inset(0 0 0 var(--start)); }
+  }
+}
+.showroom__note { z-index: 4; background: #100f12f5; box-shadow: inset 0 0 0 1px #ffffff30; }
+.showroom__percent { color: #ffcd61; margin-left: .65em; }
+.showroom:not([data-early]) .after-scroll,
+.showroom[data-early] .at-start,
+.showroom[data-scene="on"] .showroom__waiting,
+.showroom[data-scene="wait"] .showroom__ready { display: none; }
+.showroom[data-scene="wait"][data-early] .showroom__note { animation: none; }
+
+/* Two in-page anchors. The PDF download remains a separate action. */
+.quick-links {
+  position: fixed; z-index: 5; top: max(16px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right));
+  display: flex; align-items: center; padding: 2px; border-radius: var(--radius);
+  background: #141317ed; color: #fff; box-shadow: inset 0 0 0 1px #ffffff36;
+}
+.quick-links a { display: grid; place-items: center; width: 40px; height: 40px; font-size: 15px; font-weight: 700; border-radius: 6px; }
+.quick-links a:last-child { color: #ffcd61; }
+.quick-links a:hover, .quick-links a:focus-visible { background: #ffcd61; color: #121016; outline-offset: 3px; }
+.showroom:not([data-away]) .quick-links a:first-child { display: none; }
+.resume:focus { outline: none; }
+@media (max-width: 899px) {
+  .showroom[data-scene="wait"] .hero__primer {
+    --start: max(19%, 50% - 50vw);
+    --end: min(96%, 50% + 50vw);
+    mask-image: var(--paint-band); mask-position: center;
+  }
+  .showroom[data-scene] .resume { scroll-margin-top: var(--band); }
+  .showroom:not([data-away]) .quick-links { position: absolute; top: calc(var(--band) + 2px); right: var(--gutter); }
+  .quick-links { top: max(8px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+  .quick-links a { width: 36px; height: 36px; font-size: 14px; }
+}
+/* Tab can reach the last actions even on a screen shorter than the sticky panel. */
+.showroom[data-scene] .stage--normandie-structures-site .stage__text:has(:focus-visible) { top: auto; bottom: 0; }

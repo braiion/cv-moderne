@@ -65,7 +65,10 @@ export const cvContent = {
       portraitAlt: "Portrait de Bryan Dupressoir",
       turnHint: "Faites glisser la voiture pour la tourner.",
       pitch: "9 ans d’expérience en informatique : chef de projet en alternance chez Renault, 7 ans responsable informatique, et depuis 2024 des produits web que je conçois et livre moi-même, avec React, Next.js et l’IA.",
-      loading: { progress: "Préparation de la 3D, {} %", ready: "C’est prêt, faites défiler" },
+      loading: {
+        progress: "Préparation de la 3D", scrolling: "La 3D se charge encore", ready: "C’est prêt, faites défiler", loaded: "La 3D est prête",
+      },
+      shortcuts: { label: "Accès rapide", top: "Revenir en haut", resume: "Lire le CV sur la page", short: "CV" },
       details: "Voir le détail",
       showEmail: "Afficher l’e-mail",
       bonneOccazAlt: { desktop: "Page d’accueil de BonneOccaz sur ordinateur", mobile: "Page d’accueil de BonneOccaz sur mobile" },
@@ -324,7 +327,10 @@ export const cvContent = {
       portraitAlt: "Portrait of Bryan Dupressoir",
       turnHint: "Drag the car to turn it.",
       pitch: "9 years in IT: apprentice project manager at Renault, 7 years as IT manager, and since 2024 web products I design and ship myself, with React, Next.js and AI.",
-      loading: { progress: "Preparing the 3D scene, {}%", ready: "Ready, scroll down" },
+      loading: {
+        progress: "Preparing the 3D scene", scrolling: "3D is still loading", ready: "Ready, scroll down", loaded: "3D is ready",
+      },
+      shortcuts: { label: "Quick links", top: "Back to top", resume: "Read the résumé on this page", short: "CV" },
       details: "See the details",
       showEmail: "Show e-mail",
       bonneOccazAlt: { desktop: "BonneOccaz home page on desktop", mobile: "BonneOccaz home page on mobile" },

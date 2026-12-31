@@ -54,6 +54,13 @@ This inventory covers raster assets shipped from `public/` and `src/app/`. The p
 - **Source and permission** — captures of this project's Three.js canvas with the existing Bryan avatar and the modified BMW M3 E30 by Martin Trafas (TinoD2), CC BY 4.0, credited in Contact. The studio, sunlight and reflections are procedural. The licenses above apply. No external textures or new models.
 - **Transformation** — Chromium, reduced motion at the top of the French page, canvas only, 2052 × 900 and 886 × 528 (viewport 886 × 1056). Encoded as WebP with Sharp at quality 91.
 
+## `public/showroom/studio-paint.webp` and `studio-band-paint.webp`
+
+- Wide SHA-256 `7DC142F8DC94E839C25235D99124AFFD5C97CB9DA29D43EE6835EB18D18874C9`, compact SHA-256 `21E9C359B611980E42B804252FBAE3ACF0F6C882674C6AD9F994986E6805CAD4`.
+- Hero masks the grey copy of each opening still to the visible painted panels. The two masks are 12,218 bytes together.
+- Rendered from the same Three.js scene and cameras as the studio stills. The BMW M3 E30 by Martin Trafas (TinoD2) is licensed under CC BY 4.0, with credit and modifications listed in Contact. The character is used under the permissions above.
+- The body paint was rendered in white with the occluding geometry and background black. Sharp stored that coverage in the alpha channel of lossless WebP images at 2052 × 900 and 886 × 528. Regenerate with the opening stills when the car, pose or camera changes.
+
 ## `public/work/normandie-structures-*.webp`
 
 - **SHA-256:** desktop `1333D32657DA8A96E082BACE9F255A2E6B1EDDA1BC815DFD00ADEF26987441B9`, mobile `40CDBF1BE57C5C12F4C9672D8F472D66D10042A450C71AB2A3B22297E5640115`

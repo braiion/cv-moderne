@@ -204,18 +204,15 @@ export async function startShowroom(options: ShowroomOptions) {
   void (async () => {
     for (const project of textures.keys()) await loadScreens(project);
   })();
-  let unpacked = 0.64;
-  options.onProgress(unpacked);
-  const count = <Model,>(model: Model) => {
-    options.onProgress(unpacked += 0.04);
-    return model;
-  };
+  // Decoding may overlap the downloads. Leave progress to the byte counter until all
+  // three files have arrived, even when the small pose file finishes first.
   const [carModel, figureModel, poses] = await Promise.all([
-    loadModel(options.carUrl, signal).then(count),
-    loadModel(options.figureUrl, signal).then(count),
-    loadModel(options.posesUrl, signal).then(count),
+    loadModel(options.carUrl, signal),
+    loadModel(options.figureUrl, signal),
+    loadModel(options.posesUrl, signal),
   ]);
   if (signal.aborted) return;
+  options.onProgress(0.76);
 
   // --- world
   scene.environment = createStudioEnvironment(renderer);

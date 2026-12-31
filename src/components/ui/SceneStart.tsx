@@ -12,8 +12,6 @@ declare global {
 
 interface SceneStartProps {
   files: readonly { url: string; size: number }[];
-  /** Text of the countdown, with {} in place of the number. */
-  progress: string;
 }
 
 /** The downloads count for most of the way. The scene goes through the rest while it gets ready (see scene.ts). */
@@ -28,18 +26,25 @@ const FILES_SHARE = 0.6;
  * until then. The first screen is thus ready to be painted.
  * The script downloads the files itself: after a <link rel="preload">, Safari downloads them a second time for fetch().
  */
-const start = ({ files, progress }: SceneStartProps) => `{
+const start = ({ files }: SceneStartProps) => `{
   const root = document.currentScript.closest(".showroom");
   if (window.WebGL2RenderingContext && window.DecompressionStream && !navigator.connection?.saveData) {
     root.dataset.scene = "wait";
     const files = ${JSON.stringify(files)}, requests = new Map(), stop = new AbortController();
     const expected = files.reduce((total, { size }) => total + size, 0);
+    // Respond to a scroll even before React and three.js arrive.
+    const earlyScroll = () => {
+      root.toggleAttribute("data-early", window.scrollY > 8);
+      root.toggleAttribute("data-away", window.scrollY > 72);
+    };
+    earlyScroll();
+    window.addEventListener("scroll", earlyScroll, { passive: true, signal: stop.signal });
+    const percent = root.querySelector(".showroom__percent");
     let received = 0, shown = 0;
     const show = (ratio) => {
       shown = Math.min(1, Math.max(shown, ratio));
       root.style.setProperty("--load", shown);
-      const note = root.querySelector(".showroom__note");
-      if (note) note.textContent = ${JSON.stringify(progress)}.replace("{}", Math.floor(shown * 100));
+      if (percent) percent.textContent = Math.floor(shown * 100) + "%";
     };
     const load = async (url) => {
       const response = await fetch(url, { priority: "low", signal: stop.signal });

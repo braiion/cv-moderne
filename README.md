@@ -10,8 +10,8 @@ site de Normandie Structures.
 - Français sur `/`, anglais sur `/en`, avec HTML, titre, description et URL canonique propres à chaque langue.
 - Accueil centré sur le profil : personnage adossé à la voiture, nom, métier, disponibilité et CV à télécharger. La photo est en bas de page, avec le contact.
 - À l’accueil, le glissement horizontal déplace la caméra autour de Bryan. Au défilement, la lumière de la verrière suit sa marche. Chaque projet affiche ses captures sur deux écrans. On peut alors tourner la voiture à la main ou au clavier.
-- Une capture du studio apparaît immédiatement et un indicateur affiche la progression du chargement. Sans WebGL, le contenu reste accessible sur une page classique.
-- Navigation au clavier et préférences de mouvement réduit.
+- Une capture du studio apparaît immédiatement. La carrosserie passe du gris au jaune pendant le chargement. Si le visiteur défile, un message signale que la scène se prépare encore. Sans WebGL, le contenu reste accessible sur une page classique.
+- Navigation au clavier, préférences de mouvement réduit et raccourcis vers le haut et le CV à lire sur la page (`#cv`).
 - BonneOccaz : conseiller automobile IA et assistant d’aide sur la plateforme présentés comme deux usages distincts.
 - Export `/api/cv?lang=fr` ou `lang=en`, avec texte sélectionnable, liens cliquables et langue déclarée.
 - Aperçus de partage `/og?lang=fr` et `lang=en`, sitemap et robots.
@@ -68,7 +68,7 @@ Le build régénère les deux fichiers `output/pdf/CV_Bryan_DUPRESSOIR_FR.pdf` e
 Les deux documents sont validés avant d’écraser les exports. Un texte trop long pour
 la page fait échouer la génération, afin qu’il soit corrigé avant publication.
 
-Les images fixes `public/showroom/studio*.webp` sont des captures de la scène. Si la
+Les images fixes et masques de peinture `public/showroom/studio*.webp` proviennent de la scène. Si la
 pose, le cadrage ou la lumière de l’accueil change, elles sont à refaire, sinon le
 passage à la 3D se voit.
 

@@ -1,7 +1,10 @@
+import type { CSSProperties } from "react";
 import { getImageProps } from "next/image";
 import { cvContent, type Locale } from "@/lib/cv-data";
 import welcome from "../../../public/showroom/studio.webp";
 import welcomeBand from "../../../public/showroom/studio-band.webp";
+import paint from "../../../public/showroom/studio-paint.webp";
+import paintBand from "../../../public/showroom/studio-band-paint.webp";
 
 export default function Hero({ locale }: { locale: Locale }) {
   const { personal, hero, nav, showroom } = cvContent[locale];
@@ -16,10 +19,18 @@ export default function Hero({ locale }: { locale: Locale }) {
 
   return (
     <section id="hero" className="stage stage--hero" data-stage data-look="cinema">
-      <div className="hero__stills">
+      <div className="hero__stills" style={{
+        "--paint-wide": `url(${paint.src})`,
+        "--paint-band": `url(${paintBand.src})`,
+      } as CSSProperties}>
         <picture>
           {source}
           <img {...band} className="hero__still" alt={showroom.welcomeAlt} />
+        </picture>
+        {/* The browser shares the same image. Only the painted panels of this copy are visible. */}
+        <picture>
+          {source}
+          <img {...band} className="hero__still hero__primer" alt="" />
         </picture>
       </div>
       <header className="topbar">
