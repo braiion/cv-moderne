@@ -313,7 +313,9 @@ export const cvContent = {
     footer: {
       eyebrow: "Disponible pour échanger",
       title: "Construisons un produit utile",
-      text: "Je cherche un poste de chef de projet IT ou de développeur full-stack, en télétravail ou en Normandie. Je suis le plus utile là où il faut les deux : comprendre le besoin, piloter la livraison et construire moi-même, avec l’IA comme outil de travail. Je suis aussi ouvert aux postes de responsable applicatif et de Product Engineer.",
+      text: "Je cherche un poste de chef de projet IT ou de développeur full-stack, en télétravail ou en Normandie.",
+      /** Left out on an upright phone, where the scene needs the room. */
+      more: "Je suis le plus utile là où il faut les deux : comprendre le besoin, piloter la livraison et construire moi-même, avec l’IA comme outil de travail. Je suis aussi ouvert aux postes de responsable applicatif et de Product Engineer.",
       email: "M’écrire",
       github: "Voir GitHub",
     },
@@ -575,7 +577,9 @@ export const cvContent = {
     footer: {
       eyebrow: "Available to talk",
       title: "Let’s build something useful",
-      text: "I am looking for an IT project manager or full-stack developer role, remote or in Normandy, France. I am most useful where both are needed: understanding the need, running the delivery and building it myself, with AI as a working tool. I am also open to application manager and Product Engineer roles.",
+      text: "I am looking for an IT project manager or full-stack developer role, remote or in Normandy, France.",
+      /** Left out on an upright phone, where the scene needs the room. */
+      more: "I am most useful where both are needed: understanding the need, running the delivery and building it myself, with AI as a working tool. I am also open to application manager and Product Engineer roles.",
       email: "Email me",
       github: "View GitHub",
     },

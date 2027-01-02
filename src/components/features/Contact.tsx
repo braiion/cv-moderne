@@ -12,7 +12,7 @@ export default function Contact({ locale }: { locale: Locale }) {
     <footer id="contact" className="stage stage--contact" data-stage>
       <div className="stage__text">
         <h2>{footer.title}</h2>
-        <p>{footer.text}</p>
+        <p>{footer.text} <span className="contact__more">{footer.more}</span></p>
         <div className="actions">
           <MailButton className="button button--solid">{footer.email}</MailButton>
           <a className="button" href={`/api/cv?lang=${locale}`} download>{hero.secondaryCta}</a>

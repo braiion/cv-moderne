@@ -61,6 +61,13 @@ This inventory covers raster assets shipped from `public/` and `src/app/`. The p
 - Rendered from the same Three.js scene and cameras as the studio stills. The BMW M3 E30 by Martin Trafas (TinoD2) is licensed under CC BY 4.0, with credit and modifications listed in Contact. The character is used under the permissions above.
 - The body paint was rendered in white with the occluding geometry and background black. Sharp stored that coverage in the alpha channel of lossless WebP images at 2052 × 900 and 886 × 528. Regenerate with the opening stills when the car, pose or camera changes.
 
+## `public/showroom/studio-tall.webp` and `studio-tall-paint.webp`
+
+- **SHA-256:** still `EEF74C33AA236A02AFB6C865DE1A878ABDECCE0AD67B65829E95054EBDE69FA0`, paint `ADA1B74E89656CAA875715CB4F1CB1905D56A968F88ACFE66305075274BA809B`.
+- **Usage:** opening still and paint mask of upright phones and tablets, used by Hero like the two pairs above.
+- **Source and license:** same Three.js scene, car and character as the other studio stills. The same terms and credits apply.
+- **Transformation:** headless Chrome, reduced motion at the top of the French page, viewport 800 × 1000 at 1.5x, canvas only. Still resized to 960 × 1200, WebP quality 83. Mask rendered with the body paint in white and everything else in black, stored in the alpha channel of a 600 × 750 lossless WebP.
+
 ## `public/work/normandie-structures-*.webp`
 
 - **SHA-256:** desktop `1333D32657DA8A96E082BACE9F255A2E6B1EDDA1BC815DFD00ADEF26987441B9`, mobile `40CDBF1BE57C5C12F4C9672D8F472D66D10042A450C71AB2A3B22297E5640115`

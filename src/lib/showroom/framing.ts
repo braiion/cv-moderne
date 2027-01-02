@@ -1,4 +1,4 @@
-import { clamp, LAST_STAGE, lerp, RAD, smooth, STAGES } from "./stages";
+import { clamp, LAST_STAGE, type Layout, lerp, RAD, smooth, STAGES } from "./stages";
 
 /** Camera height in degrees, distance in metres, then place of the middle of the car on screen: 0.5 is the middle. */
 type Shot = readonly [elevation: number, distance: number, screenX: number, screenY: number];
@@ -26,7 +26,7 @@ const WIDE: Framing = {
   contact: [[2.5, 1.5], [0.1, 1.9], [0.1, 2]],
 };
 
-/** The band at the top of a narrow window: the text scrolls below it. */
+/** The band at the top of a narrow window. An upright phone shows the same picture, with more of the room above and below. */
 const BAND: Framing = {
   shapes: [0.92, 1.125, 1.5],
   shots: [
@@ -46,10 +46,18 @@ const BAND: Framing = {
  */
 const welcomeInBand = (aspect: number) => 0.487 + 0.3 / Math.max(aspect, BAND.shapes[0]);
 
+/** On an upright phone: height of that picture, and room left above it, as shares of the window. */
+const TALL_PART = 0.5;
+const TALL_TOP = 0.1;
+
 const mixAll = (from: readonly number[], to: readonly number[], ratio: number) => from.map((value, index) => lerp(value, to[index], ratio));
 
 /** Camera of each stage and place of the figure on the last one, for the current shape of the scene. */
-export function composeFrames(isBand: boolean, aspect: number) {
+export function composeFrames(layout: Layout, windowAspect: number) {
+  const isBand = layout !== "wide";
+  const part = layout === "tall" ? TALL_PART : 1;
+  const top = layout === "tall" ? TALL_TOP : 0;
+  const aspect = windowAspect / part;
   const { shapes, shots, contact } = isBand ? BAND : WIDE;
   const second = aspect < shapes[1] ? 1 : 2;
   const share = clamp((aspect - shapes[second - 1]) / (shapes[second] - shapes[second - 1]));
@@ -58,7 +66,12 @@ export function composeFrames(isBand: boolean, aspect: number) {
   return {
     shots: shots.map((stage, index) => {
       const [elevation, distance, screenX, screenY] = mixAll(stage[second - 1], stage[second], share);
-      return { elevation, distance: distance * further, screenX: isBand && index === 0 ? welcomeInBand(aspect) : screenX, screenY };
+      return {
+        elevation,
+        distance: distance * further / part,
+        screenX: isBand && index === 0 ? welcomeInBand(aspect) : screenX,
+        screenY: top + screenY * part,
+      };
     }),
     contact: mixAll(contact[second - 1], contact[second], share),
   };

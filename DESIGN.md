@@ -48,7 +48,7 @@ Page order: hero, BonneOccaz, RevGuessr, Paddock Studio, Normandie Structures, r
 
 The server sends a complete flat page: coloured sections, a still of the welcome, flat screenshots. Where the scene can run, `SceneStart` sets `data-scene="wait"` before the first paint: the page takes its final layout at once and asks for the 3D files. The still (`public/showroom/studio*.webp`) is a capture of the first image of the scene, in the same place. The visible body panels change from grey to yellow with loading progress. Scrolling stays available. A short message explains when 3D is still loading and announces readiness. The CV link goes to the résumé on the page, separate from the PDF download. A return arrow appears after scrolling. `data-scene="on"` then hides the still. Take the stills again whenever the pose, the framing or the light of the welcome changes. No WebGL, a loading error, a lost graphics context, no JavaScript or the browser's data saver all leave the flat page. Nothing may exist only in 3D.
 
-Below 900px the scene sits above the text instead of beside it, and the figure stays in view at every stage, transitions included. The value is shared by `COMPACT_WIDTH` in `stages.ts` and the media query in `globals.css`.
+Below 900px the text no longer fits beside the scene. On an upright phone or tablet the scene fills the window, with the figure in the upper half and a short text over the floor: one project, one screen. The feature lists are left to the project details of the résumé, the welcome pitch follows the first screen, and the contact text is cut to its first sentence. The résumé slides over the last project. On its side, a phone is too low for that: the scene stays in a band at the top and the full text scrolls below. In both cases the figure stays in view during transitions. The layouts are named in `stages.ts` (`Layout`) and mirrored by the media queries in `globals.css`.
 
 ## 3. Colour
 
@@ -72,7 +72,7 @@ Buttons, labels, photo and flat screenshots use a small radius around 8px (`--ra
 - Project lighting is driven by the same scroll position as the walk, with no autonomous animation. Violet marks the circular floor at BonneOccaz. A red waveform lights the glass at RevGuessr. Green work lights and lane markings define Paddock Studio. The blue structural bays belong to Normandie Structures. At contact, the skyline and headlights take over.
 - Once Bryan steps away, the car follows the pointer directly, keeps its momentum and returns to its pose when the visitor scrolls on. Left and right arrow keys do the same.
 - Reduced motion: no walk and no camera travel, one fixed view and pose per stage.
-- Rendering stops when nothing moves or the résumé covers the scene. On mobile the figure remains above the résumé, resting until the final walk to contact. The resolution follows what the device can draw (`sharpness.ts`).
+- Rendering stops when nothing moves or the résumé covers the scene. On a phone held sideways the figure remains above the résumé, resting until the final walk to contact. The resolution follows what the device can draw (`sharpness.ts`).
 
 ## 7. Rules
 

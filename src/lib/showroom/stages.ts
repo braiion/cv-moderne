@@ -4,8 +4,13 @@ export const lerp = (from: number, to: number, ratio: number) => from + (to - fr
 export const smooth = (ratio: number) => ratio * ratio * (3 - 2 * ratio);
 export const RAD = Math.PI / 180;
 
-/** Below this width the scene fills a band at the top of the window and the text scrolls below it. Keep in sync with globals.css. */
+/** Below this width the text no longer fits beside the scene. Keep in sync with globals.css. */
 export const COMPACT_WIDTH = 900;
+/**
+ * "wide": the scene fills the window, the text stands beside it. "tall", an upright phone or tablet: it fills the window too,
+ * with a short text over the floor. "band", a phone on its side: it fills a band at the top, and the text scrolls below.
+ */
+export type Layout = "wide" | "tall" | "band";
 
 export interface Stage {
   /** Colour of the floor and backdrop. */

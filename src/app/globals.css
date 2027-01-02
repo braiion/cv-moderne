@@ -100,6 +100,9 @@ main:focus { outline: none; }
 .hero__role { font-size: clamp(19px, 1.75vw, 28px); font-weight: 700; line-height: 1.25; }
 .hero__facts { font-weight: 600; }
 .hero__text { position: relative; }
+/* Only an upright phone makes a box of this part: see the end of the file. */
+.hero__first { display: contents; }
+.hero__facts, .hero__text .actions { order: 1; }
 .hero__text .actions { margin-top: 8px; }
 /* Hyphenated words stay in one piece. */
 .hero__role span { white-space: nowrap; }
@@ -124,7 +127,7 @@ main:focus { outline: none; }
 .stage__text { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
 .stage__status { font-weight: 700; }
 .stage h2 { font-size: clamp(36px, 3.9vw, 66px); line-height: 1.02; }
-.stage__text > p:not(.stage__status, .contact-email, .hero__role) { max-width: 36em; font-size: 18px; }
+.stage__text > p:not(.stage__status, .contact-email, .hero__role), .hero__first > .hero__facts:not(.hero__role) { max-width: 36em; font-size: 18px; }
 .stage__hint { display: none; }
 .stage__text ul { align-self: stretch; }
 .stage__text li { padding: 9px 0; border-top: 1px solid color-mix(in srgb, currentColor 32%, transparent); line-height: 1.4; }
@@ -220,21 +223,24 @@ main:focus { outline: none; }
 
 /* Keep in sync with COMPACT_WIDTH in lib/showroom/stages.ts. */
 @media (max-width: 899px) {
-  .showroom { --band: 50svh; }
   body { font-size: 16px; }
-  .stage__text > p:not(.stage__status, .contact-email, .hero__role) { font-size: 17px; }
+  .stage__text > p:not(.stage__status, .contact-email, .hero__role), .hero__first > .hero__facts:not(.hero__role) { font-size: 17px; }
   .button:not(.button--bare) { padding-inline: 20px; }
   .actions .button + .button--bare { margin-inline-start: 0; }
   .method > div, .entry, .columns { grid-template-columns: minmax(0, 1fr); }
 
-  /* The scene stays in a band at the top of the window: all texts scroll beneath it, including the résumé. */
+  .topbar { position: absolute; z-index: 2; top: 14px; left: var(--gutter); }
+  .topbar nav { gap: 6px 20px; }
+}
+
+/* A phone on its side: the scene stays in a band at the top of the window, and all texts scroll beneath it, including the résumé. */
+@media (max-width: 899px) and (orientation: landscape) {
+  .showroom { --band: 50svh; }
   .showroom__scene { bottom: auto; z-index: 1; height: var(--band); }
   .resume { z-index: 1; }
   .showroom[data-scene] .resume :is(section, article, summary, a) { scroll-margin-top: calc(var(--band) + 22px); }
   .stage--hero { display: block; padding-block: var(--band) 32px; }
   .hero__stills::before { bottom: auto; height: var(--band); background: linear-gradient(#e8e8e6 0%, #e8e8e6 40%, #e8e8e6 48%, #eeeeec 54%, #f2f2f0 62%, #f7f7f5 100%); }
-  .topbar { position: absolute; z-index: 2; top: 14px; left: var(--gutter); }
-  .topbar nav { gap: 6px 20px; }
   .hero__still { top: 0; height: var(--band); left: 50%; translate: -50% 0; object-position: 50% 50%; }
   .showroom__note { top: calc(var(--band) - 38px); bottom: auto; padding: 6px 14px; font-size: 14px; }
   .hero__text { gap: 12px; padding-top: 18px; }
@@ -311,19 +317,18 @@ main:focus { outline: none; }
   /* Only the navigation crosses the canvas. */
   .stage--hero .topbar { right: var(--gutter); z-index: auto; }
   [data-look="cinema"] .topbar { text-shadow: 0 1px 5px #000; }
-  [data-look="cinema"] .hero__text { z-index: auto; background: #151416; margin-inline: calc(-1 * var(--gutter)); padding: 43px var(--gutter) 32px; }
-  [data-look="cinema"] { padding-bottom: 0; }
-  .showroom[data-scene="on"] [data-look="cinema"] .orbit-hint { z-index: 1; bottom: auto; top: calc(var(--band) + 10px); left: var(--gutter); width: auto; line-height: 1.2; }
-  .orbit-hint::before { display: none; }
   .stage--hero .topbar nav { position: relative; z-index: 3; width: 100%; gap: 4px clamp(10px,4vw,20px); font-size: clamp(14px,4vw,16px); }
   [data-look="cinema"] .topbar nav::before {
     content: ""; z-index: -1; position: absolute; inset: -14px calc(-1 * var(--gutter)) -24px;
     background: linear-gradient(#090606db, transparent);
   }
+}
+@media (max-width: 899px) and (orientation: landscape) {
+  [data-look="cinema"] .hero__text { z-index: auto; background: #151416; margin-inline: calc(-1 * var(--gutter)); padding: 43px var(--gutter) 32px; }
+  [data-look="cinema"] { padding-bottom: 0; }
+  .showroom[data-scene="on"] [data-look="cinema"] .orbit-hint { z-index: 1; bottom: auto; top: calc(var(--band) + 10px); left: var(--gutter); width: auto; line-height: 1.2; }
+  .orbit-hint::before { display: none; }
   .stage--hero[data-look="cinema"] .hero__text { gap: 8px; }
-  @media (max-width: 349px) {
-    .showroom[data-scene="on"] [data-look="cinema"] .orbit-hint { display: none; }
-  }
 }
 
 /* The welcome overlay belongs to the top of the page, even while the camera catches up. */
@@ -410,7 +415,7 @@ main:focus { outline: none; }
 .quick-links a:hover, .quick-links a:focus-visible { background: #ffcd61; color: #121016; outline-offset: 3px; }
 .showroom:not([data-away]) .quick-links a:first-child { display: none; }
 .resume:focus { outline: none; }
-@media (max-width: 899px) {
+@media (max-width: 899px) and (orientation: landscape) {
   .showroom[data-scene="wait"] .hero__primer {
     --start: max(19%, 50% - 50vw);
     --end: min(96%, 50% + 50vw);
@@ -418,8 +423,86 @@ main:focus { outline: none; }
   }
   .showroom[data-scene] .resume { scroll-margin-top: var(--band); }
   .showroom:not([data-away]) .quick-links { position: absolute; top: calc(var(--band) + 2px); right: var(--gutter); }
+}
+@media (max-width: 899px) {
   .quick-links { top: max(8px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
   .quick-links a { width: 36px; height: 36px; font-size: 14px; }
 }
 /* Tab can reach the last actions even on a screen shorter than the sticky panel. */
-.showroom[data-scene] .stage--normandie-structures-site .stage__text:has(:focus-visible) { top: auto; bottom: 0; }
+@media (max-width: 899px) and (orientation: landscape) {
+  .showroom[data-scene] .stage--normandie-structures-site .stage__text:has(:focus-visible) { top: auto; bottom: 0; }
+}
+
+/*
+ * Upright phones and tablets: the scene fills the window, and a short text lies over the floor of the room. Everything
+ * that ends at the bottom of the window is as tall as it is without the address bar, so that no strip of the scene shows
+ * below; what must be read or pressed stays above that bar (--bar).
+ */
+@media (max-width: 899px) and (orientation: portrait) {
+  .showroom { --bar: calc(100lvh - 100svh + max(26px, env(safe-area-inset-bottom))); }
+  .showroom:not([data-away]) .quick-links { display: none; }
+  .showroom__note { top: calc(54px + env(safe-area-inset-top)); bottom: auto; padding: 6px 14px; font-size: 14px; }
+  .showroom[data-scene="on"] [data-look="cinema"] .orbit-hint { display: none; }
+
+  /* Welcome: name, role and buttons on the first screen, the pitch right below. */
+  .stage--hero { display: block; min-height: 100lvh; padding: 0; }
+  .stage--hero .hero__still { top: 0; left: 50%; height: 100lvh; translate: -50% 0; object-position: 50% 50%; }
+  .stage--hero[data-look="cinema"] .hero__text { display: block; }
+  .hero__first {
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
+    min-height: 100svh; padding: 54svh var(--gutter) 24px;
+    background: linear-gradient(transparent 46%, #120e0cd1 66%, #120e0c 84%);
+  }
+  .stage--hero .hero__first h1 { font-size: min(11.6vw, 84px); letter-spacing: -.045em; line-height: 1; }
+  .stage--hero .hero__text > p:not(.hero__role, .hero__facts) { max-width: none; padding: 6px var(--gutter) var(--bar); background: #120e0c; }
+
+  .showroom[data-scene] .stage--project { min-height: 190lvh; }
+  /* One more window: the résumé slides over the last project, whose text stays where it is. */
+  .showroom[data-scene] .stage--normandie-structures-site { min-height: 300lvh; }
+  .showroom[data-scene] .resume { z-index: 2; margin-top: -100lvh; }
+  .showroom[data-scene] .stage--project .stage__text {
+    z-index: 1; justify-content: flex-end; gap: 10px; width: auto; min-height: 100lvh;
+    margin-inline: calc(-1 * var(--gutter)); padding: 54svh var(--gutter) var(--bar);
+    background: linear-gradient(transparent 46%, color-mix(in srgb, var(--stage-room) 82%, transparent) 64%, var(--stage-room) 82%);
+  }
+  .stage--project h2 { font-size: min(10.6vw, 72px); }
+  .showroom[data-scene] .stage--project .actions { margin-top: 8px; }
+  /* The complete list is one tap away, in the details of the project. */
+  .showroom[data-scene] .stage--project :is(ul, .stage__hint) { display: none; }
+  /* Above, these panels lie over the whole scene: the finger goes through to the car. */
+  .showroom[data-scene] .stage--project .stage__text, .stage--hero .hero__text { pointer-events: none; }
+  /* Same picture as the 3D screens: half the window, a tenth of it from the top (TALL_PART and TALL_TOP in framing.ts). */
+  .showroom[data-scene] .stage__screens { --h: 50lvh; --w: min(.74 * var(--h), .26 * var(--h) + 32vw); --x: 40vw; --y: .415; height: 100lvh; }
+  /* Clipped: a screen that leaves the picture must not widen the page. */
+  .showroom[data-scene] .stage__shots { overflow: clip; }
+  .showroom[data-scene] .stage--revguessr .stage__screens { --w: min(.633 * var(--h), 65vw); --x: 66vw; --y: .405; }
+  .showroom[data-scene] .stage--paddock-studio .stage__screens { --w: min(.69 * var(--h), .19 * var(--h) + 33vw); --x: 61vw; }
+  .showroom[data-scene] .stage--normandie-structures-site .stage__screens { --x: 41.5vw; }
+  .showroom[data-scene] .stage__screens img { margin-top: 10lvh; }
+
+  /* Contact: the figure waves above, everything else holds in the lower half. */
+  .showroom[data-scene] .stage--contact {
+    display: grid; grid-template-columns: auto 1fr; align-content: end; align-items: center; gap: 14px 16px;
+    min-height: 100lvh; padding-block: 46svh max(20px, env(safe-area-inset-bottom)); scroll-margin-top: 0;
+    background-image: linear-gradient(transparent 40%, #0a0a10d9 54%, #0a0a10 72%);
+  }
+  .showroom[data-scene] .stage--contact .stage__text { grid-column: 1 / -1; flex-flow: row wrap; align-items: center; gap: 10px 12px; width: auto; margin: 0; padding: 0; }
+  .showroom[data-scene] .stage--contact :is(h2, .stage__text > p:not(.contact-email)) { width: 100%; }
+  .showroom[data-scene] .stage--contact .actions { display: contents; }
+  .showroom[data-scene] .stage--contact .button--bare { margin-inline-end: 12px; }
+  /* The region is already in the sentence above. */
+  .showroom[data-scene] .contact-email > span { display: none; }
+  .showroom[data-scene] .stage--contact h2 { font-size: min(8.4vw, 60px); }
+  .showroom[data-scene] .contact__more { display: none; }
+  @media (max-height: 700px) {
+    .showroom[data-scene] .stage--contact h2 { font-size: 6.6vw; }
+  }
+  .showroom[data-scene] .contact__photo { width: 76px; }
+  .showroom[data-scene] .credit { line-height: 1.35; }
+
+  .showroom[data-scene="wait"] .hero__primer {
+    --start: max(0%, 50% - 50vw);
+    --end: min(100%, 50% + 50vw);
+    mask-image: var(--paint-tall); mask-position: center;
+  }
+}

@@ -8,7 +8,7 @@ import { modelDecoder } from "./meshopt";
 import { createReflection } from "./reflection";
 import { createRoom, createStudioEnvironment, disposeTree } from "./room";
 import { createSharpness } from "./sharpness";
-import { clamp, COMPACT_WIDTH, LAST_STAGE, lerp, MIRRORED_STAGES, RAD, smooth, STAGES } from "./stages";
+import { clamp, COMPACT_WIDTH, LAST_STAGE, type Layout, lerp, MIRRORED_STAGES, RAD, smooth, STAGES } from "./stages";
 
 /** A screenshot shown by the page, with the size of its file. */
 interface Shot { image: HTMLImageElement; width: number; height: number }
@@ -47,7 +47,7 @@ const HALF_VIEW = Math.tan((FIELD_OF_VIEW / 2) * RAD);
 /** Share of the picture that always stays free around the figure, and around the car while the camera travels. */
 const FIGURE_EDGE = 0.04;
 const CAR_EDGE = 0.008;
-/** Height of the navigation, in pixels: in narrow windows it lies over the top of the band. */
+/** Height of the navigation, in pixels: in narrow windows it lies over the top of the scene. */
 const NAVIGATION = 36;
 /** Half the width and length of the car, and its height, in metres. */
 const CAR_SIZE = [0.93, 2.24, 1.36] as const;
@@ -140,6 +140,8 @@ export async function startShowroom(options: ShowroomOptions) {
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const isCompact = () => window.innerWidth < COMPACT_WIDTH;
+  const upright = window.matchMedia("(orientation: portrait)");
+  const layout = (): Layout => (isCompact() ? (upright.matches ? "tall" : "band") : "wide");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.localClippingEnabled = true;
@@ -247,18 +249,19 @@ export async function startShowroom(options: ShowroomOptions) {
   let settled: { from: number; to: number }[] = [];
   const measure = () => {
     const y = window.scrollY;
-    // On narrow windows the text scrolls below the band: a stage is reached once its text touches the band.
-    const band = isCompact() ? canvas.clientHeight : 0;
+    // Where the text scrolls below a band, a stage is reached once its text touches the band.
+    const isBand = layout() === "band";
+    const band = isBand ? canvas.clientHeight : 0;
     settled = sections.map((section) => {
       const from = section.getBoundingClientRect().top + y - band;
       return { from, to: Math.max(from, from + band + section.offsetHeight - window.innerHeight) };
     });
     // The compact band remains visible above the résumé. Walk to contact as its heading comes up.
-    if (isCompact()) {
+    if (isBand) {
       settled[LAST_STAGE - 1].to = settled[LAST_STAGE].from - band;
       return;
     }
-    // On wide screens the résumé covers the set while the lights change.
+    // Elsewhere the résumé covers the set while the lights change.
     const { top, bottom } = cover.getBoundingClientRect();
     settled[LAST_STAGE - 1].to = top + y;
     settled[LAST_STAGE] = { from: bottom + y - canvas.clientHeight, to: Infinity };
@@ -277,7 +280,7 @@ export async function startShowroom(options: ShowroomOptions) {
 
   const sharpness = createSharpness(renderer.getContext() as WebGL2RenderingContext);
   let dirty = true;
-  let frames = composeFrames(isCompact(), 1);
+  let frames = composeFrames(layout(), 1);
   const resize = () => {
     const { clientWidth: width, clientHeight: height } = canvas;
     const density = sharpness.fit(width, height, isCompact(), reducedMotion.matches);
@@ -285,7 +288,7 @@ export async function startShowroom(options: ShowroomOptions) {
     if (density !== renderer.getPixelRatio()) renderer.setPixelRatio(density);
     if (canvas.width !== Math.floor(width * density) || canvas.height !== Math.floor(height * density)) renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    frames = composeFrames(isCompact(), camera.aspect);
+    frames = composeFrames(layout(), camera.aspect);
     measure();
     dirty = true;
   };
@@ -439,9 +442,10 @@ export async function startShowroom(options: ShowroomOptions) {
     let screenY = value("screenY");
 
     const compact = isCompact();
-    distance = lerp(distance, compact ? 4.85 : 4.65 * Math.max(1, 1.44 / camera.aspect), studio);
+    const tall = layout() === "tall";
+    distance = lerp(distance, tall ? 6.1 : compact ? 4.85 : 4.65 * Math.max(1, 1.44 / camera.aspect), studio);
     screenX = lerp(screenX, compact ? 0.50 : 0.75, studio);
-    screenY = lerp(screenY, compact ? 0.495 : 0.485, studio);
+    screenY = lerp(screenY, tall ? 0.4 : compact ? 0.495 : 0.485, studio);
 
     // Wherever the figure is on its way, the picture holds it from head to toe; the car too, once the welcome is over.
     outline();
@@ -555,15 +559,18 @@ export async function startShowroom(options: ShowroomOptions) {
     renderer.render(scene, camera);
   };
 
-  /** Beside the scene, a text shows while its stage is near and never on top of the figure. In narrow windows it has its own place. */
+  /** Beside the scene, a text shows while its stage is near and never on top of the figure. Under the scene of a narrow window it has its own place. */
   const fadePanels = () => {
-    const compact = isCompact();
+    const place = layout();
     const { clientWidth: width, clientHeight: height } = canvas;
     panels.forEach((panel, stage) => {
       if (!panel) return;
       const near = smooth(clamp(1.5 - Math.abs(position - stage) * 4));
-      if (compact || near === 0) {
-        panel.style.opacity = compact ? "" : "0";
+      if (place !== "wide" || near === 0) {
+        // Over a tall scene, the text is gone before the page carries it up to the figure.
+        const { from, to } = settled[stage];
+        const away = reducedMotion.matches ? 0 : Math.max(0, window.scrollY - to, from - window.scrollY) / height;
+        panel.style.opacity = place === "band" ? "" : String(near * clamp(1 - away * 6));
         return;
       }
       const { left, right, top, bottom } = panel.getBoundingClientRect();
@@ -716,7 +723,7 @@ export async function startShowroom(options: ShowroomOptions) {
   const measuredFrom = previous + 2000;
   let drawnAt = 0;
   const isCovered = () => {
-    if (isCompact()) return false;
+    if (layout() === "band") return false;
     const { top, bottom } = cover.getBoundingClientRect();
     return top <= 0 && bottom >= canvas.clientHeight;
   };
@@ -733,7 +740,7 @@ export async function startShowroom(options: ShowroomOptions) {
     }
     const moving = isMoving();
     // Hold the frame while reading the long résumé on a phone. Keep drags and resize events live.
-    if (!moving && isCompact() && position === LAST_STAGE - 1
+    if (!moving && layout() === "band" && position === LAST_STAGE - 1
       && cover.getBoundingClientRect().top < canvas.clientHeight) return;
     // Idle movement alone needs no more than 30 images a second.
     if (!moving && (activity === "still" || now - drawnAt < 30)) return;
